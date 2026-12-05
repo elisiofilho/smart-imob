@@ -24,6 +24,7 @@ class Lead < ApplicationRecord
 
   belongs_to :assignee, class_name: "User", optional: true
   has_many :lead_events
+  has_many :service_sessions
 
   validates :name, :phone, :received_at, presence: true
   validates :stage, inclusion: { in: STAGES.keys }
@@ -35,6 +36,12 @@ class Lead < ApplicationRecord
 
   scope :visible_to, ->(user) { user.manager? ? all : where(assignee: user) }
   scope :open_opportunities, -> { where.not(stage: %w[ won lost ]) }
+
+  scope :follow_ups_due, -> { open_opportunities.where(next_action_on: ..Date.current) }
+  scope :awaiting_contact_from_prior_days, -> {
+    open_opportunities.where(received_at: ...Time.current.beginning_of_day)
+      .where.not(id: LeadEvent.where(kind: "first_contact").select(:lead_id))
+  }
 
   def register!(actor)
     transaction do
@@ -50,6 +57,7 @@ class Lead < ApplicationRecord
     with_lock do
       return if assignee_id == broker&.id
 
+      service_sessions.open.first&.finish!(outcome: ServiceSession::REASSIGNED)
       update!(assignee: broker)
       record_event!("assigned", actor)
     end

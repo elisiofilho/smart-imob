@@ -29,6 +29,7 @@
         <nav aria-label="Menu principal">
           <%= link_to "Smart Imob", root_path, class: "brand" %>
           <%= link_to "Carteira de leads", leads_path %>
+          <%= link_to "Plantões", shifts_path if current_user.broker? %>
           <% if current_user.manager? %>
             <%= link_to "Corretores", brokers_path %>
           <% end %>

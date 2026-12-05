@@ -8,17 +8,29 @@ class LeadsController < ApplicationController
   def index
     @queue = params[:queue]
     @leads = Lead.visible_to(current_user).includes(:assignee).order(received_at: :desc, id: :desc)
+    @registered_period = params[:registered_period]
+    from = case @registered_period
+    when "today" then Time.current.beginning_of_day
+    when "week" then Time.current.beginning_of_week
+    when "month" then Time.current.beginning_of_month
+    end
+    @leads = @leads.where(created_at: from..Time.current) if from
     @leads = case @queue
     when "today"
       @leads.open_opportunities.where(next_action_on: Date.current)
     when "overdue"
       @leads.open_opportunities.where(next_action_on: ...Date.current)
+    when "awaiting_contact"
+      @leads.awaiting_contact_from_prior_days
     else
       @leads
     end
   end
 
   def show
+    @service_sessions = @lead.service_sessions.includes(shift: :broker).order(started_at: :desc).to_a
+    @open_service = @service_sessions.find { |service| !service.ended_at? }
+    @open_shift = Shift.open.find_by(broker: current_user) if current_user.broker?
     @events = @lead.lead_events.includes(:actor, :assignee).order(occurred_at: :desc, id: :desc).to_a
     @first_contact = @events.find { |event| event.kind == "first_contact" }
     @follow_up_event = @events.select { |event| event.kind == "follow_up_scheduled" }.max_by(&:id)

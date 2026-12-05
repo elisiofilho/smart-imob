@@ -1,6 +1,6 @@
 # Smart Imob
 
-Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui acesso de gestores e corretores, cadastro de corretores e carteira comercial.
+Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui acesso de gestores e corretores, cadastro de corretores, carteira comercial, plantões, atendimentos e painel de atividade.
 
 ## Desenvolvimento local
 
@@ -32,7 +32,12 @@ Em **Carteira de leads**, o corretor vê suas oportunidades e pode registrar um 
 
 Na ficha, registre o primeiro contato, atualize a etapa e agende ou conclua a próxima ação. A carteira tem filtros de retornos de hoje e atrasados. O histórico mostra autor, responsável, horário da movimentação e horário de lançamento.
 
-## Validação desta entrega
+## Plantões, atendimentos e painel
 
-`bin/rails test` passou com 4 testes e 96 asserções. A suíte cobre autenticação, cadastro de corretores, isolamento das carteiras, atribuição, lançamento tardio, histórico, filtros de retorno e conclusão de ação. `bin/rubocop` e `bin/rails zeitwerk:check` passaram.
-A rota `/up` retornou HTTP 200 após a migração de desenvolvimento. A validação visual ficou pendente por indisponibilidade do serviço de acesso ao navegador.
+No perfil de corretor, abra **Plantões** e escolha **In loco** ou **Remoto**. Com um plantão aberto, inicie um atendimento a partir de um lead da sua carteira. Pause, retome e encerre a sessão escolhendo um desfecho. Antes de encerrar o plantão, conclua o atendimento em aberto. O primeiro contato continua sendo registrado na ficha do lead.
+
+O painel do gestor mostra a presença atual dos corretores com contas ativas. **Hoje**, **Esta semana** e **Este mês** filtram os registros da atividade comercial em horário de Maceió. O painel soma o tempo ativo das sessões encerradas no período, excluindo as pausas. As pendências e a presença mostram a situação atual.
+
+## Validação
+
+`bin/rails test` verifica autenticação, cadastro de corretores, carteira, movimentações, plantões, atendimento e indicadores. `bin/rails test:system` percorre o fluxo de corretor no Firefox.

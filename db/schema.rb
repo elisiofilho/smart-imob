@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -44,6 +44,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
     t.check_constraint "(next_action IS NULL) = (next_action_on IS NULL)", name: "leads_complete_next_action"
   end
 
+  create_table "service_sessions", force: :cascade do |t|
+    t.bigint "shift_id", null: false
+    t.bigint "lead_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "active_since"
+    t.datetime "ended_at"
+    t.bigint "active_milliseconds", default: 0, null: false
+    t.string "outcome"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lead_id"], name: "index_service_sessions_on_lead_id"
+    t.index ["lead_id"], name: "index_services_on_open_lead", unique: true, where: "(ended_at IS NULL)"
+    t.index ["shift_id"], name: "index_service_sessions_on_shift_id"
+    t.index ["shift_id"], name: "index_services_on_open_shift", unique: true, where: "(ended_at IS NULL)"
+  end
+
+  create_table "shifts", force: :cascade do |t|
+    t.bigint "broker_id", null: false
+    t.string "mode", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["broker_id"], name: "index_shifts_on_broker_id"
+    t.index ["broker_id"], name: "index_shifts_on_open_broker", unique: true, where: "(ended_at IS NULL)"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -60,4 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"
   add_foreign_key "leads", "users", column: "assignee_id"
+  add_foreign_key "service_sessions", "leads"
+  add_foreign_key "service_sessions", "shifts"
+  add_foreign_key "shifts", "users", column: "broker_id"
 end

@@ -3,10 +3,14 @@
 <p><%= link_to "Registrar lead", new_lead_path, class: "action-link" %></p>
 
 <div class="lead-filters" aria-label="Filtros da carteira" role="group">
-  <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados" }.each do |queue, label| %>
-    <%= link_to label, leads_path(queue: queue), aria: { current: @queue == queue ? "page" : nil } %>
+  <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados", "awaiting_contact" => "De dias anteriores sem contato" }.each do |queue, label| %>
+    <%= link_to label, leads_path(queue: queue, registered_period: @registered_period), aria: { current: @queue == queue ? "page" : nil } %>
   <% end %>
 </div>
+
+<% if DashboardController::PERIODS.key?(@registered_period) %>
+  <p>Registrados no período: <%= DashboardController::PERIODS.fetch(@registered_period) %> · <%= link_to "Limpar período", leads_path(queue: @queue) %></p>
+<% end %>
 
 <% if @leads.empty? %>
   <p>Nenhum lead nesta lista.</p>
