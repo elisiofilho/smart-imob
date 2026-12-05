@@ -10,9 +10,65 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "action_text_rich_texts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body"
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
+  end
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "developments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "location"
+    t.string "unit_types"
+    t.string "price_range"
+    t.string "delivery_forecast"
+    t.text "materials_url"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "address"
+    t.string "builder_or_owner"
+    t.boolean "delivered", default: false, null: false
+    t.date "delivery_on"
+    t.jsonb "materials_links", default: [], null: false
+    t.check_constraint "NOT delivered OR delivery_on IS NULL", name: "developments_delivery_date_when_pending"
+  end
 
   create_table "lead_events", force: :cascade do |t|
     t.bigint "lead_id", null: false
@@ -40,8 +96,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
     t.date "next_action_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "development_id"
     t.index ["assignee_id"], name: "index_leads_on_assignee_id"
+    t.index ["development_id"], name: "index_leads_on_development_id"
     t.check_constraint "(next_action IS NULL) = (next_action_on IS NULL)", name: "leads_complete_next_action"
+  end
+
+  create_table "service_sessions", force: :cascade do |t|
+    t.bigint "shift_id", null: false
+    t.bigint "lead_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "active_since"
+    t.datetime "ended_at"
+    t.bigint "active_milliseconds", default: 0, null: false
+    t.string "outcome"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lead_id"], name: "index_service_sessions_on_lead_id"
+    t.index ["lead_id"], name: "index_services_on_open_lead", unique: true, where: "(ended_at IS NULL)"
+    t.index ["shift_id"], name: "index_service_sessions_on_shift_id"
+    t.index ["shift_id"], name: "index_services_on_open_shift", unique: true, where: "(ended_at IS NULL)"
+  end
+
+  create_table "shifts", force: :cascade do |t|
+    t.bigint "broker_id", null: false
+    t.string "mode", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["broker_id"], name: "index_shifts_on_broker_id"
+    t.index ["broker_id"], name: "index_shifts_on_open_broker", unique: true, where: "(ended_at IS NULL)"
   end
 
   create_table "users", force: :cascade do |t|
@@ -56,8 +141,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_150000) do
     t.check_constraint "role::text = ANY (ARRAY['manager'::character varying, 'broker'::character varying]::text[])", name: "users_valid_role"
   end
 
+  create_table "wiki_articles", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "category"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "lead_events", "leads"
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"
+  add_foreign_key "leads", "developments"
   add_foreign_key "leads", "users", column: "assignee_id"
+  add_foreign_key "service_sessions", "leads"
+  add_foreign_key "service_sessions", "shifts"
+  add_foreign_key "shifts", "users", column: "broker_id"
 end

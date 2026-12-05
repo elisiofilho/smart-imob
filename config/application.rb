@@ -21,6 +21,7 @@ module SmartImob
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
+    config.active_storage.draw_routes = false
     config.time_zone = "America/Maceio"
     config.i18n.default_locale = :"pt-BR"
     # config.eager_load_paths << Rails.root.join("extras")

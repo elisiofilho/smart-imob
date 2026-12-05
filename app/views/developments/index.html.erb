@@ -1,0 +1,25 @@
+<% content_for :title, "Empreendimentos · Smart Imob" %>
+<div class="resource-heading">
+  <h1>Empreendimentos</h1>
+  <% if current_user.manager? %>
+    <%= link_to "Novo empreendimento", new_development_path, class: "action-link" %>
+  <% end %>
+</div>
+
+<section class="panel">
+  <%= render "shared/catalog_search", path: developments_path, query: @query, label: "Buscar por nome ou localização" %>
+</section>
+
+<% if @developments.empty? %>
+  <p>Nenhum empreendimento encontrado.</p>
+<% else %>
+  <ul class="resource-list">
+    <% @developments.each do |development| %>
+      <li class="panel">
+        <h2><%= link_to development.name, development %></h2>
+        <% if development.location.present? %><p><%= development.location %></p><% end %>
+        <% if development.unit_types.present? %><p><%= development.unit_types %></p><% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -15,6 +15,10 @@ class ApplicationController < ActionController::Base
     redirect_to new_session_path, status: :see_other unless current_user
   end
 
+  def require_broker
+    head :forbidden unless current_user.broker?
+  end
+
   def require_manager
     head :forbidden unless current_user.manager?
   end

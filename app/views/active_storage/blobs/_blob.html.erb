@@ -1,0 +1,10 @@
+<% if blob.metadata["wiki_upload"] %>
+  <figure class="attachment <%= blob.image? ? "attachment--preview" : "attachment--file" %>">
+    <% if blob.image? %>
+      <%= image_tag wiki_upload_path(blob.signed_id), alt: blob.filename.to_s, loading: "lazy" %>
+      <figcaption class="attachment__caption"><%= blob.try(:caption) || blob.filename %></figcaption>
+    <% else %>
+      <%= link_to blob.filename.to_s, wiki_upload_path(blob.signed_id) %>
+    <% end %>
+  </figure>
+<% end %>

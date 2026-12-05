@@ -1,0 +1,73 @@
+<% content_for :title, "Dashboard comercial · Smart Imob" %>
+<div class="commercial-dashboard">
+  <h1>Dashboard comercial</h1>
+  <p class="dashboard-shortcuts">
+    <%= link_to "Registrar lead", new_lead_path %>
+    <% if current_user.broker? %> · <%= link_to "Plantões", shifts_path %><% end %>
+    <span>Perfil <strong><%= current_user.manager? ? "Gestor" : "Corretor" %></strong></span>
+  </p>
+
+  <%= render "worklist" %>
+
+  <div class="dashboard-period" role="group" aria-label="Período da atividade comercial">
+    <% DashboardController::PERIODS.each do |period, label| %>
+      <%= link_to label, root_path(period: period), aria: { current: @period == period ? "page" : nil } %>
+    <% end %>
+  </div>
+
+  <div class="dashboard-cards">
+    <%= link_to leads_path(registered_period: @period), class: "panel dashboard-card" do %>
+      <span>Leads registrados no Smart Imob</span>
+      <strong><%= @registered_count %></strong>
+    <% end %>
+    <div class="panel dashboard-card">
+      <span>Atendimentos iniciados no período</span><strong><%= @started.values.sum %></strong>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 id="broker-activity-title">Atividade por corretor</h2>
+    <% if @activity_brokers.empty? %>
+      <p>Nenhum registro no período.</p>
+    <% else %>
+      <div class="dashboard-table" tabindex="0" role="region" aria-labelledby="broker-activity-title">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Corretor</th>
+              <th scope="col">Sessões iniciadas</th>
+              <th scope="col">Sessões encerradas</th>
+              <th scope="col">Tempo ativo dos encerrados</th>
+              <th scope="col">Espera média até assumir</th>
+              <th scope="col">Espera média até o primeiro contato</th>
+              <% DashboardController::MILESTONES.each_value do |label| %><th scope="col"><%= label %></th><% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% @activity_brokers.each do |broker| %>
+              <tr>
+                <th scope="row"><%= broker.name %></th>
+                <td><%= @started.fetch(broker.id, 0) %></td>
+                <td><%= @finished.fetch(broker.id, 0) %></td>
+                <td><%= dashboard_duration(@active_time.fetch(broker.id, 0) / 1000) %></td>
+                <td><%= dashboard_duration(@wait_to_start[broker.id]) %></td>
+                <td><%= dashboard_duration(@wait_to_contact[broker.id]) %></td>
+                <% DashboardController::MILESTONES.each_key do |kind| %>
+                  <td><%= @milestones.fetch([broker.id, kind], 0) %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+
+  <div class="dashboard-cards">
+    <% Lead::STAGES.each do |stage, label| %>
+      <%= link_to leads_path(stage: stage), class: "panel dashboard-card" do %>
+        <span><%= label %></span><strong><%= @counts.fetch(stage, 0) %></strong>
+      <% end %>
+    <% end %>
+  </div>
+</div>

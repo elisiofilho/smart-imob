@@ -1,0 +1,24 @@
+<% content_for :title, "Wiki · Smart Imob" %>
+<div class="resource-heading">
+  <h1>Wiki</h1>
+  <% if current_user.manager? %>
+    <%= link_to "Novo procedimento", new_wiki_article_path, class: "action-link" %>
+  <% end %>
+</div>
+
+<section class="panel">
+  <%= render "shared/catalog_search", path: wiki_articles_path, query: @query, label: "Buscar por título, categoria ou conteúdo" %>
+</section>
+
+<% if @articles.empty? %>
+  <p>Nenhum procedimento encontrado.</p>
+<% else %>
+  <ul class="resource-list">
+    <% @articles.each do |article| %>
+      <li class="panel">
+        <h2><%= link_to article.title, article %></h2>
+        <% if article.category.present? %><p><%= article.category %></p><% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,37 @@
+<section class="panel">
+  <h2>Atendimento</h2>
+  <% if @open_service %>
+    <p><strong><%= @open_service.active_since? ? "Em andamento" : "Pausado" %></strong> · Tempo ativo <%= active_duration(@open_service.elapsed_milliseconds) %></p>
+    <% if current_user.broker? %>
+      <% if @open_service.active_since? %>
+        <%= button_to "Pausar atendimento", pause_lead_service_session_path(@lead, @open_service), method: :patch, class: "secondary" %>
+      <% else %>
+        <%= button_to "Retomar atendimento", resume_lead_service_session_path(@lead, @open_service), method: :patch, class: "secondary" %>
+      <% end %>
+      <%= form_with url: finish_lead_service_session_path(@lead, @open_service), method: :patch, class: "service-finish" do |form| %>
+        <%= form.label :outcome, "Desfecho do atendimento" %>
+        <%= form.select :outcome, ServiceSession::OUTCOMES.invert.to_a, { include_blank: "Selecione o desfecho" }, required: true %>
+        <%= form.submit "Encerrar atendimento" %>
+      <% end %>
+    <% end %>
+  <% elsif current_user.broker? && @open_shift %>
+    <%= button_to "Iniciar atendimento", lead_service_sessions_path(@lead) %>
+  <% elsif current_user.broker? %>
+    <p><%= link_to "Inicie um plantão para atender", shifts_path %></p>
+  <% elsif @service_sessions.empty? %>
+    <p>Nenhum atendimento registrado.</p>
+  <% end %>
+
+  <% if @service_sessions.any?(&:ended_at?) %>
+    <h3>Atendimentos encerrados</h3>
+    <ul class="operation-list">
+      <% @service_sessions.select(&:ended_at?).each do |service| %>
+        <li>
+          <strong><%= service.outcome_label %></strong>
+          <span><%= service.broker.name %> · Início <%= l(service.started_at, format: :operational) %></span>
+          <span>Encerrado em <%= l(service.ended_at, format: :operational) %> · Tempo ativo <%= active_duration(service.active_milliseconds) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

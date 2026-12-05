@@ -11,6 +11,11 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     fill_in "E-mail", with: broker.email
     fill_in "Senha", with: password
     click_on "Entrar"
+    assert_selector "h1", text: "Dashboard comercial"
+    within("nav") { click_on "Plantões" }
+    select "Remoto", from: "Tipo de plantão"
+    click_on "Iniciar plantão"
+    assert_text "Plantão iniciado."
     click_on "Carteira de leads"
     click_on "Registrar lead"
     fill_in "Nome", with: "Pessoa Fictícia"
@@ -22,6 +27,14 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     assert_selector "h2", text: "Histórico comercial"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=,
       page.evaluate_script("document.documentElement.clientWidth")
+    click_on "Iniciar atendimento"
+    click_on "Pausar atendimento"
+    assert_text "Pausado"
+    click_on "Retomar atendimento"
+    assert_text "Em andamento"
+    select "Atendimento concluído", from: "Desfecho do atendimento"
+    click_on "Encerrar atendimento"
+    assert_text "Atendimentos encerrados"
     click_on "Registrar primeiro contato"
     assert_text "Primeiro contato registrado."
     select "Em conversa", from: "Etapa"

@@ -23,7 +23,9 @@ class Lead < ApplicationRecord
   }.freeze
 
   belongs_to :assignee, class_name: "User", optional: true
+  belongs_to :development, optional: true
   has_many :lead_events
+  has_many :service_sessions
 
   validates :name, :phone, :received_at, presence: true
   validates :stage, inclusion: { in: STAGES.keys }
@@ -35,6 +37,13 @@ class Lead < ApplicationRecord
 
   scope :visible_to, ->(user) { user.manager? ? all : where(assignee: user) }
   scope :open_opportunities, -> { where.not(stage: %w[ won lost ]) }
+
+  scope :follow_ups_due, -> { open_opportunities.where(next_action_on: ..Date.current) }
+  scope :assigned_opportunities, -> { open_opportunities.where.not(assignee_id: nil) }
+  scope :awaiting_contact, -> { where.not(id: LeadEvent.where(kind: "first_contact").select(:lead_id)) }
+  scope :awaiting_contact_from_prior_days, -> {
+    open_opportunities.awaiting_contact.where(received_at: ...Time.current.beginning_of_day)
+  }
 
   def register!(actor)
     transaction do
@@ -50,8 +59,19 @@ class Lead < ApplicationRecord
     with_lock do
       return if assignee_id == broker&.id
 
+      service_sessions.open.first&.finish!(outcome: ServiceSession::REASSIGNED)
       update!(assignee: broker)
       record_event!("assigned", actor)
+    end
+  end
+
+  def link_development!(actor, item)
+    move_as(actor) do
+      return if development_id == item&.id
+
+      previous = development&.name
+      update!(development: item)
+      record_event!("development_linked", actor, details: { previous: previous, development: item&.name })
     end
   end
 

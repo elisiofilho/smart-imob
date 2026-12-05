@@ -1,0 +1,84 @@
+<% if current_user.manager? %>
+  <section class="panel" aria-labelledby="presence-title">
+    <div class="dashboard-list-heading">
+      <h2 id="presence-title">Corretores em plantão agora</h2>
+      <strong><%= @open_shifts.size %> de <%= @enabled_count %></strong>
+    </div>
+    <% if @roster.empty? %>
+      <p>Nenhum corretor cadastrado.</p>
+    <% else %>
+      <ul class="dashboard-list" role="list">
+        <% @roster.each do |broker| %>
+          <% shift = @open_shifts[broker.id] %>
+          <% ended = @ended_today[broker.id] %>
+          <li>
+            <span><%= broker.name %></span>
+            <small>
+              <% if !broker.active? %>
+                Conta inativa
+              <% elsif shift %>
+                <%= Shift::MODES.fetch(shift.mode) %> · desde <%= l(shift.started_at, format: :operational) %>
+              <% elsif ended %>
+                Encerrou hoje · <%= l(ended.ended_at, format: :operational) %>
+              <% else %>
+                Sem registro de plantão hoje
+              <% end %>
+            </small>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= link_to "Ver plantões", shifts_path %>
+  </section>
+<% end %>
+
+<div class="dashboard-worklist">
+  <section class="panel">
+    <h2>Retornos</h2>
+    <p>
+      <%= link_to "#{@due_today_count} para hoje", leads_path(queue: "today") %> ·
+      <%= link_to "#{@overdue_count} atrasados", leads_path(queue: "overdue") %>
+    </p>
+    <% if @due_actions.empty? %>
+      <p>Nenhum retorno pendente para hoje.</p>
+    <% else %>
+      <ul class="dashboard-list" role="list">
+        <% @due_actions.each do |lead| %>
+          <li>
+            <%= link_to lead.name, lead %>
+            <small><%= l(lead.next_action_on, format: :calendar) %> · <%= Lead::ACTIONS.fetch(lead.next_action) %></small>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to "Ver retornos", leads_path(queue: "follow_ups") %>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <div class="dashboard-list-heading">
+      <h2><%= current_user.manager? ? "Carteira da equipe" : "Minha carteira" %></h2>
+      <strong><%= @assigned_count %></strong>
+    </div>
+    <p class="dashboard-worklist-metrics">
+      <span><%= @open_services %> atendimentos em aberto agora</span>
+      <%= link_to "#{@assigned_pending} atribuídos sem contato", leads_path(queue: "assigned_pending") %>
+      <%= link_to "De dias anteriores sem contato (#{@pending_count})", leads_path(queue: "awaiting_contact") %>
+    </p>
+    <% if @assigned_leads.empty? %>
+      <p>Nenhum lead atribuído em aberto.</p>
+    <% else %>
+      <ul class="dashboard-list" role="list">
+        <% @assigned_leads.each do |lead| %>
+          <li>
+            <%= link_to lead.name, lead %>
+            <small>
+              <% if current_user.manager? %><%= lead.assignee.name %> · <% end %>
+              <%= Lead::STAGES.fetch(lead.stage) %>
+            </small>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to "Ver toda a carteira", leads_path(queue: "assigned") %>
+    <% end %>
+  </section>
+</div>

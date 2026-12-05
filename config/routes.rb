@@ -10,12 +10,27 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root "home#show"
+  root "dashboard#show"
+  resources :shifts, only: %i[ index create ] do
+    patch :finish, on: :member
+  end
   resource :session, only: %i[ new create destroy ]
   resources :brokers, only: %i[ index create ]
+  resources :developments, except: :destroy
+  resources :wiki_articles, path: "wiki", except: :destroy
+  resources :wiki_uploads, only: %i[ create show ], param: :signed_id
   resources :leads, only: %i[ index show new create ] do
+    resources :service_sessions, only: :create do
+      member do
+        patch :pause
+        patch :resume
+        patch :finish
+      end
+    end
+
     member do
       patch :assign
+      patch :link_development
       post :first_contact
       patch :change_stage
       patch :schedule_follow_up
