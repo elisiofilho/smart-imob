@@ -38,9 +38,10 @@ class Lead < ApplicationRecord
   scope :open_opportunities, -> { where.not(stage: %w[ won lost ]) }
 
   scope :follow_ups_due, -> { open_opportunities.where(next_action_on: ..Date.current) }
+  scope :assigned_opportunities, -> { open_opportunities.where.not(assignee_id: nil) }
+  scope :awaiting_contact, -> { where.not(id: LeadEvent.where(kind: "first_contact").select(:lead_id)) }
   scope :awaiting_contact_from_prior_days, -> {
-    open_opportunities.where(received_at: ...Time.current.beginning_of_day)
-      .where.not(id: LeadEvent.where(kind: "first_contact").select(:lead_id))
+    open_opportunities.awaiting_contact.where(received_at: ...Time.current.beginning_of_day)
   }
 
   def register!(actor)

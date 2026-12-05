@@ -8,6 +8,8 @@ class LeadsController < ApplicationController
   def index
     @queue = params[:queue]
     @leads = Lead.visible_to(current_user).includes(:assignee).order(received_at: :desc, id: :desc)
+    @stage = params[:stage]
+    @leads = @leads.where(stage: @stage) if Lead::STAGES.key?(@stage)
     @registered_period = params[:registered_period]
     from = case @registered_period
     when "today" then Time.current.beginning_of_day
@@ -20,6 +22,12 @@ class LeadsController < ApplicationController
       @leads.open_opportunities.where(next_action_on: Date.current)
     when "overdue"
       @leads.open_opportunities.where(next_action_on: ...Date.current)
+    when "follow_ups"
+      @leads.follow_ups_due.reorder(:next_action_on, :id)
+    when "assigned"
+      @leads.assigned_opportunities
+    when "assigned_pending"
+      @leads.assigned_opportunities.awaiting_contact
     when "awaiting_contact"
       @leads.awaiting_contact_from_prior_days
     else

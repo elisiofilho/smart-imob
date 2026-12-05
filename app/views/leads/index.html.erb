@@ -3,13 +3,17 @@
 <p><%= link_to "Registrar lead", new_lead_path, class: "action-link" %></p>
 
 <div class="lead-filters" aria-label="Filtros da carteira" role="group">
-  <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados", "awaiting_contact" => "De dias anteriores sem contato" }.each do |queue, label| %>
-    <%= link_to label, leads_path(queue: queue, registered_period: @registered_period), aria: { current: @queue == queue ? "page" : nil } %>
+  <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados", "awaiting_contact" => "De dias anteriores sem contato", "assigned" => "Atribuídos", "assigned_pending" => "Atribuídos sem contato", "follow_ups" => "Todos os retornos" }.each do |queue, label| %>
+    <%= link_to label, leads_path(queue: queue, registered_period: @registered_period, stage: @stage), aria: { current: @queue == queue ? "page" : nil } %>
   <% end %>
 </div>
 
+<% if Lead::STAGES.key?(@stage) %>
+  <p>Etapa: <%= Lead::STAGES.fetch(@stage) %> · <%= link_to "Limpar etapa", leads_path(queue: @queue, registered_period: @registered_period) %></p>
+<% end %>
+
 <% if DashboardController::PERIODS.key?(@registered_period) %>
-  <p>Registrados no período: <%= DashboardController::PERIODS.fetch(@registered_period) %> · <%= link_to "Limpar período", leads_path(queue: @queue) %></p>
+  <p>Registrados no período: <%= DashboardController::PERIODS.fetch(@registered_period) %> · <%= link_to "Limpar período", leads_path(queue: @queue, stage: @stage) %></p>
 <% end %>
 
 <% if @leads.empty? %>

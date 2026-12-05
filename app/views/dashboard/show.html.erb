@@ -1,66 +1,73 @@
-<% content_for :title, "Painel · Smart Imob" %>
-<h1>Olá, <%= current_user.name %></h1>
-<p>Perfil <strong><%= current_user.manager? ? "Gestor" : "Corretor" %></strong></p>
+<% content_for :title, "Dashboard comercial · Smart Imob" %>
+<div class="commercial-dashboard">
+  <h1>Dashboard comercial</h1>
+  <p class="dashboard-shortcuts">
+    <%= link_to "Registrar lead", new_lead_path %>
+    <% if current_user.broker? %> · <%= link_to "Plantões", shifts_path %><% end %>
+    <span>Perfil <strong><%= current_user.manager? ? "Gestor" : "Corretor" %></strong></span>
+  </p>
 
-<section class="panel">
-  <h2>Pendências</h2>
-  <ul class="dashboard-links">
-    <li><%= link_to "Retornos de hoje (#{@due_today_count})", leads_path(queue: "today") %></li>
-    <li><%= link_to "Retornos atrasados (#{@overdue_count})", leads_path(queue: "overdue") %></li>
-    <li><%= link_to "De dias anteriores sem contato (#{@pending_count})", leads_path(queue: "awaiting_contact") %></li>
-  </ul>
-</section>
+  <%= render "worklist" %>
 
-<% if current_user.manager? %>
-  <section class="panel" aria-labelledby="presence-title">
-    <h2 id="presence-title">Corretores em plantão agora <span class="metric-count"><%= @open_shifts.size %></span></h2>
-    <% if @roster.empty? %>
-      <p>Nenhum corretor ativo cadastrado.</p>
-    <% else %>
-      <ul class="operation-list">
-        <% @roster.each do |broker| %>
-          <% current = @open_shifts[broker.id] %>
-          <% ended = @ended_today[broker.id] %>
-          <li>
-            <strong><%= broker.name %></strong>
-            <% if current %>
-              <span><%= Shift::MODES.fetch(current.mode) %> · Início <%= l(current.started_at, format: :operational) %></span>
-            <% elsif ended %>
-              <span>Encerrou hoje · <%= Shift::MODES.fetch(ended.mode) %> · <%= l(ended.ended_at, format: :operational) %></span>
-            <% else %>
-              <span>Sem registro de plantão hoje</span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-  </section>
-<% end %>
-
-<section class="panel">
-  <h2>Atividade comercial</h2>
-  <div class="lead-filters" role="group" aria-label="Período da atividade comercial">
+  <div class="dashboard-period" role="group" aria-label="Período da atividade comercial">
     <% DashboardController::PERIODS.each do |period, label| %>
       <%= link_to label, root_path(period: period), aria: { current: @period == period ? "page" : nil } %>
     <% end %>
   </div>
-  <p><%= link_to "Leads registrados no Smart Imob (#{@registered_count})", leads_path(registered_period: @period) %></p>
-  <% if @activity_brokers.empty? %>
-    <p>Nenhum atendimento ou marco comercial para exibir.</p>
-  <% else %>
-    <% @activity_brokers.each do |broker| %>
-      <section class="dashboard-activity">
-        <h3><%= broker.name %></h3>
-        <dl class="dashboard-metrics">
-          <% DashboardController::MILESTONES.each do |kind, label| %>
-            <div><dt><%= label %></dt><dd><%= @milestones.fetch([broker.id, kind], 0) %></dd></div>
-          <% end %>
-          <div><dt>Sessões iniciadas</dt><dd><%= @started.fetch(broker.id, 0) %></dd></div>
-          <div><dt>Sessões encerradas</dt><dd><%= @finished.fetch(broker.id, 0) %></dd></div>
-          <div><dt>Sessões em aberto agora</dt><dd><%= @open.fetch(broker.id, 0) %></dd></div>
-          <div><dt>Tempo ativo das sessões encerradas no período</dt><dd><%= active_duration(@active_time.fetch(broker.id, 0)) %></dd></div>
-        </dl>
-      </section>
+
+  <div class="dashboard-cards">
+    <%= link_to leads_path(registered_period: @period), class: "panel dashboard-card" do %>
+      <span>Leads registrados no Smart Imob</span>
+      <strong><%= @registered_count %></strong>
     <% end %>
-  <% end %>
-</section>
+    <div class="panel dashboard-card">
+      <span>Atendimentos iniciados no período</span><strong><%= @started.values.sum %></strong>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 id="broker-activity-title">Atividade por corretor</h2>
+    <% if @activity_brokers.empty? %>
+      <p>Nenhum registro no período.</p>
+    <% else %>
+      <div class="dashboard-table" tabindex="0" role="region" aria-labelledby="broker-activity-title">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Corretor</th>
+              <th scope="col">Sessões iniciadas</th>
+              <th scope="col">Sessões encerradas</th>
+              <th scope="col">Tempo ativo dos encerrados</th>
+              <th scope="col">Espera média até assumir</th>
+              <th scope="col">Espera média até o primeiro contato</th>
+              <% DashboardController::MILESTONES.each_value do |label| %><th scope="col"><%= label %></th><% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% @activity_brokers.each do |broker| %>
+              <tr>
+                <th scope="row"><%= broker.name %></th>
+                <td><%= @started.fetch(broker.id, 0) %></td>
+                <td><%= @finished.fetch(broker.id, 0) %></td>
+                <td><%= dashboard_duration(@active_time.fetch(broker.id, 0) / 1000) %></td>
+                <td><%= dashboard_duration(@wait_to_start[broker.id]) %></td>
+                <td><%= dashboard_duration(@wait_to_contact[broker.id]) %></td>
+                <% DashboardController::MILESTONES.each_key do |kind| %>
+                  <td><%= @milestones.fetch([broker.id, kind], 0) %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+
+  <div class="dashboard-cards">
+    <% Lead::STAGES.each do |stage, label| %>
+      <%= link_to leads_path(stage: stage), class: "panel dashboard-card" do %>
+        <span><%= label %></span><strong><%= @counts.fetch(stage, 0) %></strong>
+      <% end %>
+    <% end %>
+  </div>
+</div>

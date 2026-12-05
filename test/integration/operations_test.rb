@@ -31,7 +31,7 @@ class OperationsTest < ActionDispatch::IntegrationTest
       sign_in(@manager)
       get root_path(period: "month")
       assert_response :success
-      assert_select "#presence-title .metric-count", "2"
+      assert_select ".dashboard-list-heading strong", "2 de 2"
       assert_select "li", /Ana.*In loco/
       assert_select "li", /Bia.*Remoto/
       post shifts_path, params: { mode: "remote" }
@@ -43,7 +43,7 @@ class OperationsTest < ActionDispatch::IntegrationTest
 
       sign_in(@manager)
       get root_path(period: "week")
-      assert_select "#presence-title .metric-count", "1"
+      assert_select ".dashboard-list-heading strong", "1 de 2"
       assert_select "li", /Bia.*Encerrou hoje/
     end
   end
@@ -91,12 +91,17 @@ class OperationsTest < ActionDispatch::IntegrationTest
       sign_in(@manager)
       get root_path
       assert_response :success
-      assert_select "a", "Leads registrados no Smart Imob (1)"
+      assert_select ".dashboard-card", /Leads registrados no Smart Imob\s*1/
       assert_select "a", "De dias anteriores sem contato (1)"
-      assert_select ".dashboard-metrics div", /Visitas agendadas1/
-      assert_select ".dashboard-metrics div", /0h 3min 0s/
+      assert_select ".dashboard-table th", "Visitas agendadas"
+      assert_select ".dashboard-table tbody td", "00:03:00"
+      assert_select ".dashboard-table tbody td:nth-child(7)", "1"
+      assert_select ".dashboard-table tbody td:nth-child(8)", "1"
+      get leads_path(stage: "visit_scheduled")
+      assert_select "a", "Lead de hoje"
+      assert_select "a", text: "Lead anterior", count: 0
       get root_path(period: "week")
-      assert_select "a", "Leads registrados no Smart Imob (2)"
+      assert_select ".dashboard-card", /Leads registrados no Smart Imob\s*2/
       get leads_path(queue: "awaiting_contact")
       assert_select "a", "Lead anterior"
       assert_select "a", text: "Lead de hoje", count: 0

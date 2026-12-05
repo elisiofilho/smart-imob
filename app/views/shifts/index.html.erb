@@ -1,24 +1,26 @@
 <% content_for :title, "Plantões · Smart Imob" %>
-<h1>Meus plantões</h1>
+<h1><%= current_user.manager? ? "Plantões da equipe" : "Meus plantões" %></h1>
 
-<section class="panel">
-  <% if @open_shift %>
-    <h2>Plantão em andamento</h2>
-    <p><%= Shift::MODES.fetch(@open_shift.mode) %> · Início <%= l(@open_shift.started_at, format: :operational) %></p>
-    <% if @current_service %>
-      <p><%= link_to "Voltar ao atendimento em aberto", lead_path(@current_service.lead_id) %></p>
+<% if current_user.broker? %>
+  <section class="panel">
+    <% if @open_shift %>
+      <h2>Plantão em andamento</h2>
+      <p><%= Shift::MODES.fetch(@open_shift.mode) %> · Início <%= l(@open_shift.started_at, format: :operational) %></p>
+      <% if @current_service %>
+        <p><%= link_to "Voltar ao atendimento em aberto", lead_path(@current_service.lead_id) %></p>
+      <% else %>
+        <%= button_to "Encerrar plantão", finish_shift_path(@open_shift), method: :patch %>
+      <% end %>
     <% else %>
-      <%= button_to "Encerrar plantão", finish_shift_path(@open_shift), method: :patch %>
+      <h2>Iniciar plantão</h2>
+      <%= form_with url: shifts_path do |form| %>
+        <%= form.label :mode, "Tipo de plantão" %>
+        <%= form.select :mode, Shift::MODES.invert.to_a, { include_blank: "Selecione o tipo" }, required: true %>
+        <%= form.submit "Iniciar plantão" %>
+      <% end %>
     <% end %>
-  <% else %>
-    <h2>Iniciar plantão</h2>
-    <%= form_with url: shifts_path do |form| %>
-      <%= form.label :mode, "Tipo de plantão" %>
-      <%= form.select :mode, Shift::MODES.invert.to_a, { include_blank: "Selecione o tipo" }, required: true %>
-      <%= form.submit "Iniciar plantão" %>
-    <% end %>
-  <% end %>
-</section>
+  </section>
+<% end %>
 
 <section class="panel">
   <h2>Plantões recentes</h2>
@@ -28,7 +30,7 @@
     <ul class="operation-list">
       <% @recent_shifts.each do |shift| %>
         <li>
-          <strong><%= Shift::MODES.fetch(shift.mode) %></strong>
+          <strong><%= "#{shift.broker.name} · " if current_user.manager? %><%= Shift::MODES.fetch(shift.mode) %></strong>
           <span>Início <%= l(shift.started_at, format: :operational) %></span>
           <span><%= shift.ended_at ? "Encerrado em #{l(shift.ended_at, format: :operational)}" : "Em andamento" %></span>
         </li>

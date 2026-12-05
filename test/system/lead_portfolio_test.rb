@@ -11,7 +11,8 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     fill_in "E-mail", with: broker.email
     fill_in "Senha", with: password
     click_on "Entrar"
-    click_on "Plantões"
+    assert_selector "h1", text: "Dashboard comercial"
+    within("nav") { click_on "Plantões" }
     select "Remoto", from: "Tipo de plantão"
     click_on "Iniciar plantão"
     assert_text "Plantão iniciado."

@@ -1,10 +1,13 @@
 class ShiftsController < ApplicationController
-  before_action :require_broker
+  before_action :require_broker, except: :index
 
   def index
-    shifts = Shift.where(broker: current_user)
-    @open_shift = shifts.open.first
-    @current_service = @open_shift&.service_sessions&.open&.first
+    shifts = Shift.includes(:broker)
+    if current_user.broker?
+      shifts = shifts.where(broker: current_user)
+      @open_shift = shifts.open.first
+      @current_service = @open_shift&.service_sessions&.open&.first
+    end
     @recent_shifts = shifts.order(started_at: :desc).limit(30)
   end
 
