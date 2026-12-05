@@ -1,6 +1,6 @@
 <%= render "shared/form_errors", record: article %>
 <% content_for :head do %>
-  <%= stylesheet_link_tag "trix", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "trix", "data-turbo-track": "dynamic" %>
 <% end %>
 <%= form_with model: article, class: "resource-form wiki-editor",
       data: { controller: "wiki-editor", wiki_editor_upload_url_value: wiki_uploads_path,

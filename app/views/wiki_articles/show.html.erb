@@ -1,4 +1,9 @@
 <% content_for :title, "#{@article.title} · Smart Imob" %>
+<% if @article.rich_text_content %>
+  <% content_for :head do %>
+    <%= stylesheet_link_tag "trix", "data-turbo-track": "dynamic" %>
+  <% end %>
+<% end %>
 <p><%= link_to "‹ Voltar à Wiki", wiki_articles_path %></p>
 <div class="resource-heading">
   <h1><%= @article.title %></h1>
