@@ -16,6 +16,8 @@ Rails.application.routes.draw do
   end
   resource :session, only: %i[ new create destroy ]
   resources :brokers, only: %i[ index create ]
+  resources :developments, except: :destroy
+  resources :wiki_articles, path: "wiki", except: :destroy
   resources :leads, only: %i[ index show new create ] do
     resources :service_sessions, only: :create do
       member do
@@ -27,6 +29,7 @@ Rails.application.routes.draw do
 
     member do
       patch :assign
+      patch :link_development
       post :first_contact
       patch :change_stage
       patch :schedule_follow_up

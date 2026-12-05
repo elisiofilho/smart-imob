@@ -14,7 +14,11 @@
     <%= form.text_field :name, required: true %>
     <%= form.label :phone, "Telefone" %>
     <%= form.telephone_field :phone, required: true %>
-    <%= form.label :development_name, "Empreendimento de interesse" %>
+    <% if @developments.any? %>
+      <%= form.label :development_id, "Empreendimento do catálogo" %>
+      <%= form.collection_select :development_id, @developments, :id, :name, include_blank: "Selecione um empreendimento" %>
+    <% end %>
+    <%= form.label :development_name, "Empreendimento de interesse (texto livre)" %>
     <%= form.text_field :development_name %>
     <%= form.label :received_at, "Entrada em Maceió (em branco para agora)" %>
     <%= form.datetime_local_field :received_at %>

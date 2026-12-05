@@ -1,0 +1,10 @@
+<%= render "shared/form_errors", record: article %>
+<%= form_with model: article, class: "resource-form" do |form| %>
+  <%= form.label :title, "Título" %>
+  <%= form.text_field :title, required: true %>
+  <%= form.label :category, "Categoria" %>
+  <%= form.text_field :category %>
+  <%= form.label :body, "Conteúdo" %>
+  <%= form.text_area :body, rows: 12, required: true %>
+  <%= form.submit "Salvar procedimento" %>
+<% end %>

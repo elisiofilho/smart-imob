@@ -23,6 +23,7 @@ class Lead < ApplicationRecord
   }.freeze
 
   belongs_to :assignee, class_name: "User", optional: true
+  belongs_to :development, optional: true
   has_many :lead_events
   has_many :service_sessions
 
@@ -61,6 +62,16 @@ class Lead < ApplicationRecord
       service_sessions.open.first&.finish!(outcome: ServiceSession::REASSIGNED)
       update!(assignee: broker)
       record_event!("assigned", actor)
+    end
+  end
+
+  def link_development!(actor, item)
+    move_as(actor) do
+      return if development_id == item&.id
+
+      previous = development&.name
+      update!(development: item)
+      record_event!("development_linked", actor, details: { previous: previous, development: item&.name })
     end
   end
 

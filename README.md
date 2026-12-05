@@ -1,10 +1,10 @@
 # Smart Imob
 
-Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui acesso de gestores e corretores, cadastro de corretores, carteira comercial, plantões, atendimentos e painel de atividade.
+Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui acesso de gestores e corretores, cadastro de corretores, carteira comercial, plantões, atendimentos, painel de atividade, catálogo de empreendimentos e wiki.
 
 ## Desenvolvimento local
 
-Use Ruby 3.4.13 e PostgreSQL. A validação local usou Rails 8.1.4.1 e PostgreSQL 15.
+Use Ruby 3.4.13 e PostgreSQL com suporte a ICU para as buscas do catálogo e da wiki. A validação local usou Rails 8.1.4.1 e PostgreSQL 15.
 
 ```sh
 bundle install
@@ -37,6 +37,10 @@ Na ficha, registre o primeiro contato, atualize a etapa e agende ou conclua a pr
 No perfil de corretor, abra **Plantões** e escolha **In loco** ou **Remoto**. Com um plantão aberto, inicie um atendimento a partir de um lead da sua carteira. Pause, retome e encerre a sessão escolhendo um desfecho. Antes de encerrar o plantão, conclua o atendimento em aberto. O primeiro contato continua sendo registrado na ficha do lead.
 
 O painel do gestor mostra a presença atual dos corretores com contas ativas. **Hoje**, **Esta semana** e **Este mês** filtram os registros da atividade comercial em horário de Maceió. O painel soma o tempo ativo das sessões encerradas no período, excluindo as pausas. As pendências e a presença mostram a situação atual.
+
+## Empreendimentos e wiki
+
+O gestor pode cadastrar e editar empreendimentos e procedimentos. Gestores e corretores pesquisam empreendimentos por nome ou localização e procedimentos por título, categoria ou conteúdo. Na ficha do lead, **Vincular empreendimento do catálogo** permite associar, trocar ou remover o vínculo. O interesse em texto livre permanece disponível, inclusive para leads cadastrados antes do catálogo.
 
 ## Validação
 

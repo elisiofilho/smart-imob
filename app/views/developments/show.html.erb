@@ -1,0 +1,25 @@
+<% content_for :title, "#{@development.name} · Smart Imob" %>
+<p><%= link_to "‹ Voltar aos empreendimentos", developments_path %></p>
+<div class="resource-heading">
+  <h1><%= @development.name %></h1>
+  <% if current_user.manager? %>
+    <%= link_to "Editar empreendimento", edit_development_path(@development), class: "action-link" %>
+  <% end %>
+</div>
+
+<section class="panel">
+  <dl class="resource-facts">
+    <div><dt>Localização</dt><dd><%= @development.location.presence || "Não informada" %></dd></div>
+    <div><dt>Tipologias</dt><dd><%= @development.unit_types.presence || "Não informadas" %></dd></div>
+    <div><dt>Faixa de preço</dt><dd><%= @development.price_range.presence || "Não informada" %></dd></div>
+    <div><dt>Previsão de entrega</dt><dd><%= @development.delivery_forecast.presence || "Não informada" %></dd></div>
+    <div><dt>Atualizado em</dt><dd><%= l(@development.updated_at, format: :operational) %></dd></div>
+  </dl>
+  <% if @development.materials_url.present? %>
+    <p><%= link_to "Acessar materiais de venda", @development.materials_url %></p>
+  <% end %>
+  <% if @development.notes.present? %>
+    <h2>Observações comerciais</h2>
+    <p class="resource-text"><%= @development.notes %></p>
+  <% end %>
+</section>

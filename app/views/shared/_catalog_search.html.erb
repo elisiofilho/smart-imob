@@ -1,0 +1,8 @@
+<%= form_with url: path, method: :get, class: "resource-search" do |form| %>
+  <%= form.label :q, label %>
+  <div>
+    <%= form.search_field :q, value: query %>
+    <%= form.submit "Buscar" %>
+  </div>
+<% end %>
+<% if query.present? %><%= link_to "Limpar busca", path %><% end %>

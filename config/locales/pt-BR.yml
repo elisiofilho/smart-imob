@@ -7,6 +7,12 @@ pt-BR:
       operational: "%d/%m/%Y às %H:%M"
   activerecord:
     attributes:
+      development:
+        name: Nome
+        materials_url: Link dos materiais
+      wiki_article:
+        title: Título
+        body: Conteúdo
       lead:
         name: Nome
         phone: Telefone
@@ -29,6 +35,7 @@ pt-BR:
     messages:
       blank: é obrigatório
       invalid: é inválido
+      invalid_web_url: deve ser um endereço HTTP ou HTTPS válido
       inclusion: contém uma opção inválida
       too_short:
         one: deve ter pelo menos %{count} caractere

@@ -2,6 +2,7 @@ class LeadsController < ApplicationController
   before_action :require_manager, only: :assign
   before_action :load_lead, except: %i[ index new create ]
   before_action :load_brokers, only: %i[ new create show ]
+  before_action :load_developments, only: %i[ new create show ]
   rescue_from ActiveRecord::RecordInvalid, with: :invalid_movement
   rescue_from ArgumentError, with: :invalid_movement
 
@@ -49,9 +50,10 @@ class LeadsController < ApplicationController
   end
 
   def create
-    details = params.expect(lead: [ :name, :phone, :development_name, :received_at, :assignee_id ])
-    @lead = Lead.new(details.except(:received_at, :assignee_id))
+    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :received_at, :assignee_id ])
+    @lead = Lead.new(details.except(:received_at, :assignee_id, :development_id))
     @lead.assignee = selected_broker(details[:assignee_id]) if current_user.manager?
+    @lead.development = find_development(details[:development_id])
     @lead.received_at = local_time(details[:received_at])
     @lead.register!(current_user)
     redirect_to @lead, notice: "Lead registrado.", status: :see_other
@@ -66,6 +68,12 @@ class LeadsController < ApplicationController
   def assign
     @lead.assign!(current_user, selected_broker(params[:assignee_id]))
     redirect_to @lead, notice: "Responsável atualizado.", status: :see_other
+  end
+
+  def link_development
+    selection = params.expect(lead: [ :development_id ])
+    @lead.link_development!(current_user, find_development(selection[:development_id]))
+    redirect_to @lead, notice: "Vínculo do empreendimento atualizado.", status: :see_other
   end
 
   def first_contact
@@ -93,6 +101,14 @@ class LeadsController < ApplicationController
 
   def load_lead
     @lead = Lead.visible_to(current_user).find(params[:id])
+  end
+
+  def load_developments
+    @developments = Development.order(:name, :id)
+  end
+
+  def find_development(id)
+    Development.find(id) if id.present?
   end
 
   def load_brokers

@@ -17,6 +17,11 @@
       <div>
         <dt>Telefone</dt><dd><%= @lead.phone %></dd>
       </div>
+      <% if @lead.development %>
+        <div>
+          <dt>Empreendimento do catálogo</dt><dd><%= link_to @lead.development.name, @lead.development %></dd>
+        </div>
+      <% end %>
       <% if @lead.development_name.present? %>
         <div>
           <dt>Empreendimento</dt><dd><%= @lead.development_name %></dd>
@@ -95,6 +100,17 @@
     <% end %>
   </div>
 
+  <% if @developments.any? %>
+    <details class="panel lead-time">
+      <summary>Vincular empreendimento do catálogo</summary>
+      <%= form_with model: @lead, url: link_development_lead_path(@lead), method: :patch do |form| %>
+        <%= form.label :development_id, "Empreendimento do catálogo" %>
+        <%= form.collection_select :development_id, @developments, :id, :name, include_blank: "Sem vínculo" %>
+        <%= form.submit "Salvar vínculo" %>
+      <% end %>
+    </details>
+  <% end %>
+
   <%= render "service_sessions" %>
 
   <section class="panel">
@@ -106,6 +122,8 @@
             <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
             <% if event.kind == "stage_changed" %>
               <span><%= Lead::STAGES.fetch(event.details.fetch("from")) %> → <%= Lead::STAGES.fetch(event.details.fetch("to")) %></span>
+            <% elsif event.kind == "development_linked" %>
+              <span><%= event.details["previous"] || "Sem vínculo" %> → <%= event.details["development"] || "Sem vínculo" %></span>
             <% elsif event.details["action"] %>
               <span><%= Lead::ACTIONS.fetch(event.details.fetch("action")) %> · <%= l(Date.iso8601(event.details.fetch("due_on")), format: :calendar) %></span>
             <% end %>

@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "developments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "location"
+    t.string "unit_types"
+    t.string "price_range"
+    t.string "delivery_forecast"
+    t.text "materials_url"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
 
   create_table "lead_events", force: :cascade do |t|
     t.bigint "lead_id", null: false
@@ -40,7 +52,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
     t.date "next_action_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "development_id"
     t.index ["assignee_id"], name: "index_leads_on_assignee_id"
+    t.index ["development_id"], name: "index_leads_on_development_id"
     t.check_constraint "(next_action IS NULL) = (next_action_on IS NULL)", name: "leads_complete_next_action"
   end
 
@@ -83,9 +97,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
     t.check_constraint "role::text = ANY (ARRAY['manager'::character varying, 'broker'::character varying]::text[])", name: "users_valid_role"
   end
 
+  create_table "wiki_articles", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "category"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "lead_events", "leads"
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"
+  add_foreign_key "leads", "developments"
   add_foreign_key "leads", "users", column: "assignee_id"
   add_foreign_key "service_sessions", "leads"
   add_foreign_key "service_sessions", "shifts"

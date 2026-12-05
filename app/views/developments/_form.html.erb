@@ -1,0 +1,18 @@
+<%= render "shared/form_errors", record: development %>
+<%= form_with model: development, class: "resource-form" do |form| %>
+  <%= form.label :name, "Nome" %>
+  <%= form.text_field :name, required: true %>
+  <%= form.label :location, "Localização" %>
+  <%= form.text_field :location %>
+  <%= form.label :unit_types, "Tipologias" %>
+  <%= form.text_field :unit_types %>
+  <%= form.label :price_range, "Faixa de preço" %>
+  <%= form.text_field :price_range %>
+  <%= form.label :delivery_forecast, "Previsão de entrega" %>
+  <%= form.text_field :delivery_forecast %>
+  <%= form.label :materials_url, "Link dos materiais de venda" %>
+  <%= form.url_field :materials_url %>
+  <%= form.label :notes, "Observações comerciais" %>
+  <%= form.text_area :notes, rows: 5 %>
+  <%= form.submit "Salvar empreendimento" %>
+<% end %>

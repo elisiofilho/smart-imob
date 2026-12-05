@@ -258,3 +258,16 @@ a.dashboard-card:hover span { text-decoration: underline; }
 @media (max-width: 45rem) {
   .dashboard-worklist { grid-template-columns: 1fr; }
 }
+
+.resource-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.resource-heading h1 { margin: 0; overflow-wrap: anywhere; }
+.resource-list { list-style: none; padding: 0; }
+.resource-list h2 { margin-bottom: .4rem; font-size: 1.25rem; overflow-wrap: anywhere; }
+.resource-list p { margin: .35rem 0 0; overflow-wrap: anywhere; }
+.resource-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin: 0; }
+.resource-facts dt { font-weight: 700; }
+.resource-facts dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.resource-search > div { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; }
+.resource-search input[type="search"] { width: auto; flex: 1 1 15rem; min-width: 0; }
+.resource-form textarea { display: block; width: 100%; box-sizing: border-box; padding: .6rem; margin-bottom: 1rem; border: 1px solid #77869a; border-radius: .4rem; font: inherit; }
+.resource-text { white-space: pre-wrap; overflow-wrap: anywhere; }
