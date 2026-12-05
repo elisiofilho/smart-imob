@@ -1,91 +1,122 @@
-<p><%= link_to "Voltar à carteira", leads_path %></p>
-<h1><%= @lead.name %></h1>
+<% content_for :title, "#{@lead.name} · Smart Imob" %>
+<article class="lead-detail">
+  <%= link_to "‹ Voltar à carteira", leads_path, class: "lead-back" %>
 
-<section class="panel">
-  <dl class="lead-summary">
-    <dt>Etapa</dt><dd><%= Lead::STAGES.fetch(@lead.stage) %></dd>
-    <dt>Responsável</dt><dd><%= @lead.assignee&.name || "Sem responsável" %></dd>
-    <dt>Próxima ação</dt>
-    <dd>
-      <% if @lead.next_action %>
-        <%= Lead::ACTIONS.fetch(@lead.next_action) %> · <%= l(@lead.next_action_on, format: :calendar) %>
-      <% else %>
-        Nenhuma ação agendada
+  <header class="panel lead-header">
+    <div class="lead-heading">
+      <h1><%= @lead.name %></h1>
+      <span class="lead-stage"><%= Lead::STAGES.fetch(@lead.stage) %></span>
+    </div>
+    <dl class="lead-summary">
+      <div>
+        <dt>Responsável</dt><dd><%= @lead.assignee&.name || "Sem responsável" %></dd>
+      </div>
+      <div>
+        <dt>Entrada</dt><dd><%= l(@lead.received_at, format: :operational) %></dd>
+      </div>
+      <div>
+        <dt>Telefone</dt><dd><%= @lead.phone %></dd>
+      </div>
+      <% if @lead.development_name.present? %>
+        <div>
+          <dt>Empreendimento</dt><dd><%= @lead.development_name %></dd>
+        </div>
       <% end %>
-    </dd>
-    <dt>Telefone</dt><dd><%= @lead.phone %></dd>
-    <% if @lead.development_name.present? %>
-      <dt>Empreendimento</dt><dd><%= @lead.development_name %></dd>
-    <% end %>
-    <dt>Entrada</dt><dd><%= l(@lead.received_at, format: :operational) %></dd>
-    <dt>Registrado em</dt><dd><%= l(@lead.created_at, format: :operational) %></dd>
-    <dt>Primeiro contato</dt><dd><%= @first_contact ? l(@first_contact.occurred_at, format: :operational) : "Pendente" %></dd>
-  </dl>
-</section>
+      <div>
+        <dt>Registrado em</dt><dd><%= l(@lead.created_at, format: :operational) %></dd>
+      </div>
+      <div>
+        <dt>Próxima ação</dt>
+        <dd>
+          <% if @lead.next_action %>
+            <%= Lead::ACTIONS.fetch(@lead.next_action) %> · <%= l(@lead.next_action_on, format: :calendar) %>
+          <% else %>
+            Nenhuma ação agendada
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+  </header>
 
-<div class="lead-forms">
-  <% if current_user.manager? %>
+  <div class="lead-forms">
     <section class="panel">
-      <h2>Atribuição</h2>
-      <%= form_with url: assign_lead_path(@lead), method: :patch do |form| %>
-        <%= form.label :assignee_id, "Responsável" %>
-        <%= form.collection_select :assignee_id, @brokers, :id, :name, { include_blank: "Sem responsável", selected: @lead.assignee_id } %>
-        <%= form.submit "Salvar responsável" %>
+      <h2>Etapa comercial</h2>
+      <%= form_with url: change_stage_lead_path(@lead), method: :patch do |form| %>
+        <%= form.label :stage, "Etapa" %>
+        <%= form.select :stage, Lead::STAGES.invert.to_a, selected: @lead.stage %>
+        <details class="lead-time">
+          <summary>Informar outro horário</summary>
+          <%= form.label :occurred_at, "Horário da mudança em Maceió", for: "stage_at" %>
+          <%= form.datetime_local_field :occurred_at, id: "stage_at" %>
+        </details>
+        <%= form.submit "Salvar etapa" %>
       <% end %>
     </section>
-  <% end %>
 
-  <% unless @first_contact %>
+    <section class="panel">
+      <h2>Próxima ação</h2>
+      <%= form_with url: schedule_follow_up_lead_path(@lead), method: :patch do |form| %>
+        <%= form.label :next_action, "Ação" %>
+        <%= form.select :next_action, Lead::ACTIONS.invert.to_a, { include_blank: "Selecione a ação", selected: @lead.next_action }, required: true %>
+        <%= form.label :next_action_on, "Data" %>
+        <%= form.date_field :next_action_on, value: @lead.next_action_on, required: true %>
+        <%= form.submit "Agendar próxima ação" %>
+      <% end %>
+      <% if @lead.next_action && @follow_up_event %>
+        <%= button_to "Concluir retorno", complete_follow_up_lead_path(@lead), params: { event_id: @follow_up_event.id }, class: "secondary complete-follow-up" %>
+      <% end %>
+    </section>
+
     <section class="panel">
       <h2>Primeiro contato</h2>
-      <%= form_with url: first_contact_lead_path(@lead) do |form| %>
-        <%= form.label :occurred_at, "Horário em Maceió (em branco para agora)", for: "contact_at" %>
-        <%= form.datetime_local_field :occurred_at, id: "contact_at" %>
-        <%= form.submit "Registrar primeiro contato" %>
+      <% if @first_contact %>
+        <p class="lead-contact-status"><strong>Registrado</strong> <%= l(@first_contact.occurred_at, format: :operational) %></p>
+      <% else %>
+        <%= form_with url: first_contact_lead_path(@lead) do |form| %>
+          <details class="lead-time">
+            <summary>Informar outro horário</summary>
+            <%= form.label :occurred_at, "Horário do contato em Maceió", for: "contact_at" %>
+            <%= form.datetime_local_field :occurred_at, id: "contact_at" %>
+          </details>
+          <%= form.submit "Registrar primeiro contato" %>
+        <% end %>
       <% end %>
     </section>
-  <% end %>
 
-  <section class="panel">
-    <h2>Mudar etapa</h2>
-    <%= form_with url: change_stage_lead_path(@lead), method: :patch do |form| %>
-      <%= form.label :stage, "Etapa" %>
-      <%= form.select :stage, Lead::STAGES.invert.to_a, selected: @lead.stage %>
-      <%= form.label :occurred_at, "Horário em Maceió (em branco para agora)", for: "stage_at" %>
-      <%= form.datetime_local_field :occurred_at, id: "stage_at" %>
-      <%= form.submit "Salvar etapa" %>
-    <% end %>
-  </section>
-
-  <section class="panel">
-    <h2>Próxima ação</h2>
-    <%= form_with url: schedule_follow_up_lead_path(@lead), method: :patch do |form| %>
-      <%= form.label :next_action, "Ação" %>
-      <%= form.select :next_action, Lead::ACTIONS.invert.to_a, { include_blank: "Selecione", selected: @lead.next_action }, required: true %>
-      <%= form.label :next_action_on, "Data" %>
-      <%= form.date_field :next_action_on, value: @lead.next_action_on, required: true %>
-      <%= form.submit "Agendar próxima ação" %>
-    <% end %>
-    <% if @lead.next_action && @follow_up_event %>
-      <%= button_to "Concluir retorno", complete_follow_up_lead_path(@lead), params: { event_id: @follow_up_event.id }, class: "secondary complete-follow-up" %>
-    <% end %>
-  </section>
-</div>
-
-<section class="panel">
-  <h2>Histórico</h2>
-  <ol class="lead-history">
-    <% @events.each do |event| %>
-      <li>
-        <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
-        <% if event.kind == "stage_changed" %>
-          <span><%= Lead::STAGES.fetch(event.details.fetch("from")) %> → <%= Lead::STAGES.fetch(event.details.fetch("to")) %></span>
-        <% elsif event.details["action"] %>
-          <span><%= Lead::ACTIONS.fetch(event.details.fetch("action")) %> · <%= l(Date.iso8601(event.details.fetch("due_on")), format: :calendar) %></span>
+    <% if current_user.manager? %>
+      <section class="panel">
+        <h2>Responsável</h2>
+        <%= form_with url: assign_lead_path(@lead), method: :patch do |form| %>
+          <%= form.label :assignee_id, "Corretor" %>
+          <%= form.collection_select :assignee_id, @brokers, :id, :name, { include_blank: "Sem responsável", selected: @lead.assignee_id } %>
+          <%= form.submit "Salvar responsável" %>
         <% end %>
-        <span>Autor: <%= event.actor.name %> · Responsável: <%= event.assignee&.name || "Sem responsável" %></span>
-        <span>Ocorreu em <%= l(event.occurred_at, format: :operational) %> · Lançado em <%= l(event.created_at, format: :operational) %></span>
-      </li>
+      </section>
     <% end %>
-  </ol>
-</section>
+  </div>
+
+  <section class="panel">
+    <h2>Histórico comercial</h2>
+    <ul class="lead-history" role="list">
+      <% @events.each do |event| %>
+        <li>
+          <div>
+            <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
+            <% if event.kind == "stage_changed" %>
+              <span><%= Lead::STAGES.fetch(event.details.fetch("from")) %> → <%= Lead::STAGES.fetch(event.details.fetch("to")) %></span>
+            <% elsif event.details["action"] %>
+              <span><%= Lead::ACTIONS.fetch(event.details.fetch("action")) %> · <%= l(Date.iso8601(event.details.fetch("due_on")), format: :calendar) %></span>
+            <% end %>
+            <span>Autor: <%= event.actor.name %> · Responsável: <%= event.assignee&.name || "Sem responsável" %></span>
+          </div>
+          <div class="lead-event-time">
+            <time datetime="<%= event.occurred_at.iso8601 %>"><%= l(event.occurred_at, format: :operational) %></time>
+            <% if l(event.created_at, format: :operational) != l(event.occurred_at, format: :operational) %>
+              <span>Lançado em <%= l(event.created_at, format: :operational) %></span>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</article>
