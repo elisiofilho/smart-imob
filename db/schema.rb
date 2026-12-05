@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_190755) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_190755) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "address"
+    t.string "builder_or_owner"
+    t.boolean "delivered", default: false, null: false
+    t.date "delivery_on"
+    t.jsonb "materials_links", default: [], null: false
+    t.check_constraint "NOT delivered OR delivery_on IS NULL", name: "developments_delivery_date_when_pending"
   end
 
   create_table "lead_events", force: :cascade do |t|

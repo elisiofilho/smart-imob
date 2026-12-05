@@ -2,16 +2,35 @@
 <%= form_with model: development, class: "resource-form" do |form| %>
   <%= form.label :name, "Nome" %>
   <%= form.text_field :name, required: true %>
+  <%= form.label :address, "Endereço" %>
+  <%= form.text_field :address %>
   <%= form.label :location, "Localização" %>
   <%= form.text_field :location %>
-  <%= form.label :unit_types, "Tipologias" %>
-  <%= form.text_field :unit_types %>
+  <%= form.label :builder_or_owner, "Construtora ou proprietário" %>
+  <%= form.text_field :builder_or_owner %>
+  <%= form.label :unit_types, "Tipo do empreendimento" %>
+  <%= form.select :unit_types, (Development::TYPES | [development.unit_types_in_database.presence]).compact,
+        include_blank: "Selecione o tipo" %>
   <%= form.label :price_range, "Faixa de preço" %>
-  <%= form.text_field :price_range %>
-  <%= form.label :delivery_forecast, "Previsão de entrega" %>
-  <%= form.text_field :delivery_forecast %>
-  <%= form.label :materials_url, "Link dos materiais de venda" %>
-  <%= form.url_field :materials_url %>
+  <%= form.select :price_range, (Development::PRICE_RANGES | [development.price_range_in_database.presence]).compact,
+        include_blank: "Selecione a faixa" %>
+
+  <fieldset class="delivery-fields" data-controller="delivery-date">
+    <legend>Previsão de entrega</legend>
+    <label class="delivery-checkbox">
+      <%= form.check_box :delivered, data: { delivery_date_target: "delivered", action: "change->delivery-date#toggle" } %>
+      Já entregue
+    </label>
+    <%= form.label :delivery_on, "Data prevista de entrega" %>
+    <%= form.date_field :delivery_on, data: { delivery_date_target: "date" } %>
+    <% if development.delivery_forecast.present? %>
+      <p>Previsão cadastrada anteriormente: <%= development.delivery_forecast %></p>
+    <% end %>
+  </fieldset>
+
+  <%= form.label :materials_links_text, "Links dos materiais de venda" %>
+  <p id="materials-links-help" class="field-hint">Informe um link por linha.</p>
+  <%= form.text_area :materials_links_text, rows: 4, aria: { describedby: "materials-links-help" } %>
   <%= form.label :notes, "Observações comerciais" %>
   <%= form.text_area :notes, rows: 5 %>
   <%= form.submit "Salvar empreendimento" %>

@@ -9,14 +9,32 @@
 
 <section class="panel">
   <dl class="resource-facts">
+    <div><dt>Endereço</dt><dd><%= @development.address.presence || "Não informado" %></dd></div>
     <div><dt>Localização</dt><dd><%= @development.location.presence || "Não informada" %></dd></div>
-    <div><dt>Tipologias</dt><dd><%= @development.unit_types.presence || "Não informadas" %></dd></div>
+    <div><dt>Construtora ou proprietário</dt><dd><%= @development.builder_or_owner.presence || "Não informado" %></dd></div>
+    <div><dt>Tipo do empreendimento</dt><dd><%= @development.unit_types.presence || "Não informado" %></dd></div>
     <div><dt>Faixa de preço</dt><dd><%= @development.price_range.presence || "Não informada" %></dd></div>
-    <div><dt>Previsão de entrega</dt><dd><%= @development.delivery_forecast.presence || "Não informada" %></dd></div>
+    <div>
+      <dt>Previsão de entrega</dt>
+      <dd>
+        <% if @development.delivered? %>
+          Já entregue
+        <% elsif @development.delivery_on %>
+          <%= l(@development.delivery_on, format: :calendar) %>
+        <% else %>
+          <%= @development.delivery_forecast.presence || "Não informada" %>
+        <% end %>
+      </dd>
+    </div>
     <div><dt>Atualizado em</dt><dd><%= l(@development.updated_at, format: :operational) %></dd></div>
   </dl>
-  <% if (materials = @development.materials_web_uri) %>
-    <p><%= link_to "Acessar materiais de venda", materials.to_s %></p>
+  <% if (materials = @development.materials_web_uris).any? %>
+    <h2 class="resource-section-title">Materiais de venda</h2>
+    <ul class="resource-materials">
+      <% materials.each do |uri| %>
+        <li><%= link_to uri.to_s, uri.to_s %></li>
+      <% end %>
+    </ul>
   <% end %>
   <% if @development.notes.present? %>
     <h2>Observações comerciais</h2>

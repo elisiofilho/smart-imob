@@ -280,3 +280,13 @@ a.dashboard-card:hover span { text-decoration: underline; }
 .wiki-editor input[type="submit"]:disabled { cursor: progress; opacity: .6; }
 .trix-content pre { max-width: 100%; overflow: auto; }
 .trix-content img { max-width: 100%; height: auto; }
+
+.delivery-fields { border: 1px solid #d6dde7; border-radius: .45rem; padding: .8rem; margin: 0 0 1rem; min-width: 0; }
+.delivery-fields legend { font-weight: 650; padding-inline: .25rem; }
+.delivery-checkbox { display: flex; align-items: center; gap: .45rem; margin-bottom: .8rem; }
+.delivery-checkbox input[type="checkbox"] { width: auto; margin: 0; }
+.delivery-fields input[type="date"] { margin-bottom: 0; }
+.delivery-fields input:disabled { background: #f1f4f7; }
+.field-hint { color: #435568; margin: 0 0 .5rem; }
+.resource-section-title { margin-top: 1rem; }
+.resource-materials { padding-left: 1.15rem; overflow-wrap: anywhere; }

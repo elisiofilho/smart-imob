@@ -40,7 +40,7 @@ O painel do gestor mostra a presença atual dos corretores com contas ativas. **
 
 ## Empreendimentos e wiki
 
-O gestor pode cadastrar e editar empreendimentos e procedimentos. Gestores e corretores pesquisam empreendimentos por nome ou localização e procedimentos por título, categoria ou conteúdo. Na ficha do lead, **Vincular empreendimento do catálogo** permite associar, trocar ou remover o vínculo. O interesse em texto livre permanece disponível, inclusive para leads cadastrados antes do catálogo.
+O gestor pode cadastrar e editar empreendimentos e procedimentos. O catálogo inclui endereço, localização, construtora ou proprietário, tipo, faixa de preço, data prevista ou indicação de entrega e vários links de materiais. Gestores e corretores pesquisam empreendimentos por nome ou localização e procedimentos por título, categoria ou conteúdo. Na ficha do lead, **Vincular empreendimento do catálogo** permite associar, trocar ou remover o vínculo. O interesse em texto livre permanece disponível, inclusive para leads cadastrados antes do catálogo.
 
 O editor visual da wiki permite formatar conteúdo e inserir imagens JPG, PNG, GIF ou WebP e documentos PDF de até 10 MB por arquivo. Imagens aparecem no texto e PDFs ficam disponíveis para download. O acesso aos anexos exige login. Em produção, o armazenamento local precisa de um volume persistente.
 

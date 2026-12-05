@@ -12,9 +12,22 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     click_on "Empreendimentos"
     click_on "Novo empreendimento"
     fill_in "Nome", with: "Residencial Mirante"
+    fill_in "Endereço", with: "Rua das Flores, 10"
     fill_in "Localização", with: "Ponta Verde"
+    fill_in "Construtora ou proprietário", with: "Construtora Mirante"
+    select "Apartamento", from: "Tipo do empreendimento"
+    select "Mais de R$ 500 mil até R$ 750 mil", from: "Faixa de preço"
+    check "Já entregue"
+    assert_field "Data prevista de entrega", disabled: true
+    uncheck "Já entregue"
+    assert_field "Data prevista de entrega", disabled: false
+    check "Já entregue"
+    fill_in "Links dos materiais de venda", with: "https://example.test/folder\nhttps://example.test/planta"
     click_on "Salvar empreendimento"
     assert_text "Empreendimento salvo."
+    assert_selector "dd", text: "Já entregue"
+    assert_link "https://example.test/folder"
+    assert_link "https://example.test/planta"
 
     within("nav") { click_on "Wiki" }
     click_on "Novo procedimento"

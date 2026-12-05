@@ -11,15 +11,19 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
 
   test "manager maintains the catalog and the broker links an item without losing the original interest" do
     sign_in(@manager)
-    post developments_path, params: { development: { name: "Mirante", location: "Ponta Verde",
-                                                       materials_url: "https://example.test/material" } }
+    post developments_path, params: {
+      development: { name: "Mirante", address: "Rua das Flores, 10", location: "Ponta Verde",
+                     builder_or_owner: "Construtora Mirante", unit_types: "Apartamento",
+                     delivery_on: "2028-03-10",
+                     materials_links_text: "https://example.test/material\nhttps://example.test/planta\nhttps://example.test/material" }
+    }
     item = Development.find_by!(name: "Mirante")
     assert_redirected_to development_path(item)
-    patch development_path(item), params: { development: { price_range: "R$ 500 mil a R$ 700 mil" } }
+    patch development_path(item), params: { development: { price_range: "Mais de R$ 500 mil até R$ 750 mil" } }
     assert_redirected_to development_path(item)
 
     assert_no_difference "Development.count" do
-      post developments_path, params: { development: { name: "Inválido", materials_url: "mailto:sales@example.test" } }
+      post developments_path, params: { development: { name: "Inválido", materials_links_text: "mailto:sales@example.test" } }
       assert_response :unprocessable_entity
       assert_select "[role=alert]", /HTTP ou HTTPS/
     end
@@ -32,8 +36,13 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     get developments_path, params: { q: "%" }
     assert_select "a", text: "Mirante", count: 0
     get development_path(item)
-    assert_select "a[href='https://example.test/material']", "Acessar materiais de venda"
-    assert_select "dd", "R$ 500 mil a R$ 700 mil"
+    assert_select "a[href='https://example.test/material']", count: 1
+    assert_select "a[href='https://example.test/planta']", count: 1
+    assert_select "dd", "Mais de R$ 500 mil até R$ 750 mil"
+    assert_select "dd", "Rua das Flores, 10"
+    assert_select "dd", "Construtora Mirante"
+    assert_select "dd", "Apartamento"
+    assert_select "dd", "10/03/2028"
     patch development_path(item), params: { development: { name: "Alteração proibida" } }
     assert_response :forbidden
 
@@ -57,6 +66,28 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_redirected_to lead_path(lead)
     assert_nil lead.reload.development
     assert_equal "Interesse antigo", lead.development_name
+  end
+
+  test "manager can mark delivery and continue editing records with legacy options" do
+    item = Development.create!(name: "Antigo")
+    item.update_columns(unit_types: "Studios", price_range: "Sob consulta", delivery_forecast: "Segundo semestre")
+    sign_in(@manager)
+    get edit_development_path(item)
+    assert_select "select[name='development[unit_types]'] option[selected]", "Studios"
+    assert_select "select[name='development[price_range]'] option[selected]", "Sob consulta"
+
+    patch development_path(item), params: { development: { unit_types: "Studios", price_range: "Sob consulta",
+                                                           delivered: "1", delivery_on: "2028-03-10" } }
+    assert_redirected_to development_path(item)
+    assert item.reload.delivered?
+    assert_nil item.delivery_on
+    follow_redirect!
+    assert_select "dd", "Já entregue"
+
+    patch development_path(item), params: { development: { unit_types: "Outro", price_range: "Outro" } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", count: 2
+    assert_equal "Studios", item.reload.unit_types
   end
 
   test "manager edits procedures and brokers can find them by content but cannot write" do

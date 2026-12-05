@@ -35,7 +35,8 @@ class DevelopmentsController < ApplicationController
   end
 
   def development_params
-    params.expect(development: [ :name, :location, :unit_types, :price_range, :delivery_forecast, :materials_url, :notes ])
+    params.expect(development: [ :name, :address, :location, :builder_or_owner, :unit_types, :price_range,
+                                 :delivered, :delivery_on, :materials_links_text, :notes ])
   end
 
   def save_development(template)

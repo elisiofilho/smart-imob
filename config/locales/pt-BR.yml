@@ -9,7 +9,9 @@ pt-BR:
     attributes:
       development:
         name: Nome
-        materials_url: Link dos materiais
+        materials_links_text: Links dos materiais
+        unit_types: Tipo do empreendimento
+        price_range: Faixa de preço
       wiki_article:
         title: Título
         body: Conteúdo
