@@ -19,7 +19,7 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     within("nav") { click_on "Wiki" }
     click_on "Novo procedimento"
     fill_in "Título", with: "Agendar visita"
-    editor = find("trix-editor[contenteditable='true']")
+    editor = find("trix-editor[contenteditable]:not([contenteditable='false'])")
     editor.click
     find('trix-toolbar [data-trix-attribute="bold"]').click
     editor.send_keys("Confirme o horário na véspera.")
@@ -41,7 +41,9 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     click_on "Buscar"
     click_on "Agendar visita"
     assert_selector ".trix-content strong", text: "Confirme o horário na véspera."
-    assert_selector ".trix-content img[alt='wiki-image.png']"
+    assert_selector ".trix-content img[alt='wiki-image.png']" do |image|
+      page.evaluate_script("arguments[0].naturalWidth", image).positive?
+    end
 
     click_on "Empreendimentos"
     fill_in "Buscar por nome ou localização", with: "Ponta Verde"
