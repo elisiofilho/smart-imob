@@ -17,12 +17,17 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     fill_in "Telefone", with: "82999999999"
     click_on "Registrar lead"
 
-    assert_selector "h1", text: "Pessoa Fictícia"
+    assert_selector ".lead-header h1", text: "Pessoa Fictícia"
+    assert_selector ".lead-stage", text: "Aguardando contato"
+    assert_selector "h2", text: "Histórico comercial"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=,
+      page.evaluate_script("document.documentElement.clientWidth")
     click_on "Registrar primeiro contato"
     assert_text "Primeiro contato registrado."
     select "Em conversa", from: "Etapa"
     click_on "Salvar etapa"
     assert_text "Etapa atualizada."
+    assert_selector ".lead-stage", text: "Em conversa"
 
     select "Retomar contato", from: "Ação"
     find_field("Data").set(Date.current)
