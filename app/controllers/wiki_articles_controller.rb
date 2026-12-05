@@ -35,7 +35,7 @@ class WikiArticlesController < ApplicationController
   end
 
   def article_params
-    params.expect(wiki_article: [ :title, :category, :body ])
+    params.expect(wiki_article: [ :title, :category, :body, :content ])
   end
 
   def save_article(template)

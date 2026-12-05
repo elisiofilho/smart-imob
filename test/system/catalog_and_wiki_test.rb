@@ -19,7 +19,17 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     within("nav") { click_on "Wiki" }
     click_on "Novo procedimento"
     fill_in "Título", with: "Agendar visita"
-    fill_in "Conteúdo", with: "Confirme o horário na véspera."
+    editor = find("trix-editor[contenteditable='true']")
+    editor.click
+    find('trix-toolbar [data-trix-attribute="bold"]').click
+    editor.send_keys("Confirme o horário na véspera.")
+    bytes = File.binread(file_fixture("wiki-image.png")).bytes
+    page.execute_script(<<~JS, editor, bytes)
+      arguments[0].editor.insertFile(
+        new File([new Uint8Array(arguments[1])], "wiki-image.png", { type: "image/png" })
+      )
+    JS
+    assert_text "Anexo incluído."
     click_on "Salvar procedimento"
     assert_text "Procedimento salvo."
 
@@ -30,7 +40,8 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     fill_in "Buscar por título, categoria ou conteúdo", with: "véspera"
     click_on "Buscar"
     click_on "Agendar visita"
-    assert_text "Confirme o horário na véspera."
+    assert_selector ".trix-content strong", text: "Confirme o horário na véspera."
+    assert_selector ".trix-content img[alt='wiki-image.png']"
 
     click_on "Empreendimentos"
     fill_in "Buscar por nome ou localização", with: "Ponta Verde"

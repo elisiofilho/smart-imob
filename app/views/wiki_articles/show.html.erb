@@ -9,5 +9,9 @@
 
 <article class="panel">
   <% if @article.category.present? %><p><strong>Categoria</strong> <%= @article.category %></p><% end %>
-  <div class="resource-text"><%= @article.body %></div>
+  <% if @article.rich_text_content %>
+    <%= @article.content %>
+  <% else %>
+    <div class="resource-text"><%= @article.body %></div>
+  <% end %>
 </article>

@@ -1,10 +1,20 @@
 <%= render "shared/form_errors", record: article %>
-<%= form_with model: article, class: "resource-form" do |form| %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "trix", "data-turbo-track": "reload" %>
+<% end %>
+<%= form_with model: article, class: "resource-form wiki-editor",
+      data: { controller: "wiki-editor", wiki_editor_upload_url_value: wiki_uploads_path,
+              action: "trix-file-accept->wiki-editor#checkFile trix-attachment-add->wiki-editor#upload" } do |form| %>
   <%= form.label :title, "Título" %>
   <%= form.text_field :title, required: true %>
   <%= form.label :category, "Categoria" %>
   <%= form.text_field :category %>
-  <%= form.label :body, "Conteúdo" %>
-  <%= form.text_area :body, rows: 12, required: true %>
-  <%= form.submit "Salvar procedimento" %>
+  <%= form.label :content, "Conteúdo" %>
+  <p id="wiki-editor-help" class="wiki-editor-help">Formate o texto na barra de ferramentas. Anexe ou arraste imagens e PDFs de até 10 MB.</p>
+  <% editor_content = article.rich_text_content ? article.content.to_trix_html : simple_format(h(article.body), {}, sanitize: false) %>
+  <%= form.hidden_field :content, id: "wiki_article_content_value", value: editor_content %>
+  <%= tag.trix_editor id: "wiki_article_content", input: "wiki_article_content_value", class: "trix-content",
+        aria: { describedby: "wiki-editor-help" }, required: true %>
+  <p class="wiki-editor-status" role="status" data-wiki-editor-target="status" hidden></p>
+  <%= form.submit "Salvar procedimento", data: { wiki_editor_target: "submit" } %>
 <% end %>

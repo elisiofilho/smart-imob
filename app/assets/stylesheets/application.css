@@ -271,3 +271,12 @@ a.dashboard-card:hover span { text-decoration: underline; }
 .resource-search input[type="search"] { width: auto; flex: 1 1 15rem; min-width: 0; }
 .resource-form textarea { display: block; width: 100%; box-sizing: border-box; padding: .6rem; margin-bottom: 1rem; border: 1px solid #77869a; border-radius: .4rem; font: inherit; }
 .resource-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.wiki-editor .trix-content { min-height: 16rem; padding: .8rem; margin-bottom: .75rem; border-color: #77869a; }
+.wiki-editor .trix-content:focus-visible { outline: 2px solid #17498b; outline-offset: 2px; }
+.wiki-editor .trix-button-row { flex-wrap: wrap; }
+.wiki-editor .trix-button-group { margin-inline: 0 .5rem; }
+.wiki-editor-help, .wiki-editor-status { color: #435568; margin: .35rem 0 .75rem; }
+.wiki-editor input[type="submit"]:disabled { cursor: progress; opacity: .6; }
+.trix-content pre { max-width: 100%; overflow: auto; }
+.trix-content img { max-width: 100%; height: auto; }

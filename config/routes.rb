@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   resources :brokers, only: %i[ index create ]
   resources :developments, except: :destroy
   resources :wiki_articles, path: "wiki", except: :destroy
+  resources :wiki_uploads, only: %i[ create show ], param: :signed_id
   resources :leads, only: %i[ index show new create ] do
     resources :service_sessions, only: :create do
       member do
