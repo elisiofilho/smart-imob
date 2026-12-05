@@ -1,0 +1,81 @@
+require "test_helper"
+
+class LeadPortfolioTest < ActionDispatch::IntegrationTest
+  PASSWORD = "senha ficticia de teste"
+
+  setup do
+    @broker = User.create!(name: "Corretor A", email: "a@example.test", role: :broker, password: PASSWORD)
+    @other = User.create!(name: "Corretor B", email: "b@example.test", role: :broker, password: PASSWORD)
+    @manager = User.create!(name: "Gestor", email: "manager@example.test", role: :manager, password: PASSWORD)
+  end
+
+  test "broker registers and moves a lead while the manager can inspect the history" do
+    travel_to Time.zone.local(2026, 12, 5, 11, 0) do
+      sign_in(@broker)
+      get new_lead_path
+      assert_response :success
+      assert_difference "Lead.count" do
+        post leads_path, params: { lead: { name: "Pessoa fictícia", phone: "82999999999",
+                                          received_at: "2026-12-04T09:00", assignee_id: @other.id } }
+      end
+      lead = Lead.find_by!(name: "Pessoa fictícia")
+      assert_redirected_to lead_path(lead)
+      assert_equal @broker, lead.assignee
+      assert_equal Time.zone.local(2026, 12, 4, 9), lead.received_at
+      assert_equal Time.current, lead.created_at
+
+      patch change_stage_lead_path(lead), params: { stage: "conversation", occurred_at: "2026-12-04T10:00" }
+      assert_redirected_to lead_path(lead)
+      assert_not lead.lead_events.exists?(kind: "first_contact")
+      post first_contact_lead_path(lead), params: { occurred_at: "2026-12-04T09:30" }
+      assert_redirected_to lead_path(lead)
+      contact = lead.lead_events.find_by!(kind: "first_contact")
+      assert_equal Time.zone.local(2026, 12, 4, 9, 30), contact.occurred_at
+      assert_equal Time.current, contact.created_at
+
+      patch schedule_follow_up_lead_path(lead), params: { next_action: "unknown", next_action_on: "2026-12-05" }
+      assert_nil lead.reload.next_action
+      patch schedule_follow_up_lead_path(lead), params: { next_action: "follow_up", next_action_on: "2026-12-04" }
+      stale_event = lead.lead_events.find_by!(kind: "follow_up_scheduled")
+      get leads_path(queue: "overdue")
+      assert_select "a", "Pessoa fictícia"
+
+      patch schedule_follow_up_lead_path(lead), params: { next_action: "confirm_visit", next_action_on: "2026-12-05" }
+      current_event = lead.lead_events.where(kind: "follow_up_scheduled").order(:id).last
+      get leads_path(queue: "today")
+      assert_select "a", "Pessoa fictícia"
+      post complete_follow_up_lead_path(lead), params: { event_id: stale_event.id }
+      assert_equal "confirm_visit", lead.reload.next_action
+      post complete_follow_up_lead_path(lead), params: { event_id: current_event.id }
+      assert_nil lead.reload.next_action
+
+      sign_in(@other)
+      get lead_path(lead)
+      assert_response :not_found
+      post first_contact_lead_path(lead)
+      assert_response :not_found
+      patch assign_lead_path(lead), params: { assignee_id: @other.id }
+      assert_response :forbidden
+
+      sign_in(@manager)
+      get lead_path(lead)
+      assert_response :success
+      assert_select "strong", text: "Retorno concluído"
+      assert_select "strong", text: "Primeiro contato"
+      patch assign_lead_path(lead), params: { assignee_id: @other.id }
+      assert_redirected_to lead_path(lead)
+      assert_equal @other, lead.reload.assignee
+      assert_equal @manager, lead.lead_events.find_by!(kind: "assigned").actor
+      sign_in(@broker)
+      get lead_path(lead)
+      assert_response :not_found
+    end
+  end
+
+  private
+
+  def sign_in(user)
+    post session_path, params: { email: user.email, password: PASSWORD }
+    assert_redirected_to root_path
+  end
+end

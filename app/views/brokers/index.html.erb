@@ -1,0 +1,41 @@
+<% content_for :title, "Corretores · Smart Imob" %>
+<h1>Corretores</h1>
+<section class="panel">
+  <h2>Novo corretor</h2>
+  <% if @broker.errors.any? %>
+    <ul class="alert" role="alert">
+      <% @broker.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= form_with model: @broker, url: brokers_path do |form| %>
+    <%= form.label :name, "Nome" %>
+    <%= form.text_field :name, required: true %>
+    <%= form.label :email, "E-mail" %>
+    <%= form.email_field :email, required: true %>
+    <%= form.label :password, "Senha inicial (mínimo de 12 caracteres)" %>
+    <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password" %>
+    <%= form.submit "Cadastrar corretor" %>
+  <% end %>
+</section>
+
+<section class="panel">
+  <h2>Corretores cadastrados</h2>
+  <% if @brokers.empty? %>
+    <p>Nenhum corretor cadastrado.</p>
+  <% else %>
+    <table>
+      <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Conta</th></tr></thead>
+      <tbody>
+        <% @brokers.each do |broker| %>
+          <tr>
+            <td><%= broker.name %></td>
+            <td><%= broker.email %></td>
+            <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

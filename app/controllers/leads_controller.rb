@@ -1,0 +1,101 @@
+class LeadsController < ApplicationController
+  before_action :require_manager, only: :assign
+  before_action :load_lead, except: %i[ index new create ]
+  before_action :load_brokers, only: %i[ new create show ]
+  rescue_from ActiveRecord::RecordInvalid, with: :invalid_movement
+  rescue_from ArgumentError, with: :invalid_movement
+
+  def index
+    @queue = params[:queue]
+    @leads = Lead.visible_to(current_user).includes(:assignee).order(received_at: :desc, id: :desc)
+    @leads = case @queue
+    when "today"
+      @leads.open_opportunities.where(next_action_on: Date.current)
+    when "overdue"
+      @leads.open_opportunities.where(next_action_on: ...Date.current)
+    else
+      @leads
+    end
+  end
+
+  def show
+    @events = @lead.lead_events.includes(:actor, :assignee).order(occurred_at: :desc, id: :desc).to_a
+    @first_contact = @events.find { |event| event.kind == "first_contact" }
+    @follow_up_event = @events.select { |event| event.kind == "follow_up_scheduled" }.max_by(&:id)
+  end
+
+  def new
+    @lead = Lead.new
+  end
+
+  def create
+    details = params.expect(lead: [ :name, :phone, :development_name, :received_at, :assignee_id ])
+    @lead = Lead.new(details.except(:received_at, :assignee_id))
+    @lead.assignee = selected_broker(details[:assignee_id]) if current_user.manager?
+    @lead.received_at = local_time(details[:received_at])
+    @lead.register!(current_user)
+    redirect_to @lead, notice: "Lead registrado.", status: :see_other
+  rescue ArgumentError
+    @lead.errors.add(:received_at, "é inválida")
+    render :new, status: :unprocessable_entity
+  rescue ActiveRecord::RecordInvalid => error
+    flash.now.alert = error.record.errors.full_messages.to_sentence
+    render :new, status: :unprocessable_entity
+  end
+
+  def assign
+    @lead.assign!(current_user, selected_broker(params[:assignee_id]))
+    redirect_to @lead, notice: "Responsável atualizado.", status: :see_other
+  end
+
+  def first_contact
+    @lead.record_first_contact!(current_user, local_time(params[:occurred_at]))
+    redirect_to @lead, notice: "Primeiro contato registrado.", status: :see_other
+  end
+
+  def change_stage
+    @lead.change_stage!(current_user, params[:stage].to_s, local_time(params[:occurred_at]))
+    redirect_to @lead, notice: "Etapa atualizada.", status: :see_other
+  end
+
+  def schedule_follow_up
+    date = Date.iso8601(params[:next_action_on].to_s)
+    @lead.schedule_follow_up!(current_user, params[:next_action].to_s, date)
+    redirect_to @lead, notice: "Próxima ação agendada.", status: :see_other
+  end
+
+  def complete_follow_up
+    @lead.complete_follow_up!(current_user, params[:event_id])
+    redirect_to @lead, notice: "Retorno concluído.", status: :see_other
+  end
+
+  private
+
+  def load_lead
+    @lead = Lead.visible_to(current_user).find(params[:id])
+  end
+
+  def load_brokers
+    @brokers = User.broker.where(active: true).order(:name) if current_user.manager?
+  end
+
+  def selected_broker(id)
+    User.broker.where(active: true).find(id) if id.present?
+  end
+
+  def local_time(value)
+    return Time.current if value.blank?
+    raise ArgumentError unless value.is_a?(String) && value.match?(/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\z/)
+
+    Date.iso8601(value.first(10))
+    hour, minute = value.last(5).split(":").map(&:to_i)
+    raise ArgumentError unless hour.between?(0, 23) && minute.between?(0, 59)
+
+    Time.zone.strptime(value, "%Y-%m-%dT%H:%M")
+  end
+
+  def invalid_movement(error)
+    message = error.is_a?(ArgumentError) ? "Informe uma data ou horário válido." : error.record.errors.full_messages.to_sentence
+    redirect_to @lead, alert: message, status: :see_other
+  end
+end

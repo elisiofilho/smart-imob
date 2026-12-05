@@ -1,0 +1,58 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #192639;
+  background: #f4f6f9;
+}
+
+body { margin: 0; }
+main, nav { max-width: 56rem; margin: auto; padding: 1rem; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+nav form { margin-left: auto; }
+.site-header { background: #fff; border-bottom: 1px solid #d6dde7; }
+.brand { font-weight: 750; }
+a { color: #17498b; }
+.panel { background: #fff; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid #d6dde7; border-radius: .75rem; margin-block: 1rem; }
+.login { max-width: 25rem; margin-inline: auto; }
+h1, h2 { margin-top: 0; }
+label { display: block; margin-bottom: .35rem; font-weight: 600; }
+input, button { font: inherit; border-radius: .4rem; }
+input:not([type="submit"]) { box-sizing: border-box; width: 100%; padding: .6rem; border: 1px solid #77869a; margin-bottom: 1rem; }
+input[type="submit"], button { background: #17498b; color: #fff; border: 1px solid #17498b; padding: .55rem .85rem; cursor: pointer; }
+button.secondary { background: #fff; color: #17498b; }
+.notice, .alert { padding: .8rem 1rem; border-radius: .4rem; }
+.notice { background: #e3f5e9; }
+.alert { background: #fbe5e5; color: #822828; }
+ul.alert { padding-left: 2rem; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+td, th { text-align: left; padding: .55rem .25rem; border-bottom: 1px solid #d6dde7; overflow-wrap: anywhere; }
+th:nth-child(2) { width: 46%; }
+th:last-child { width: 19%; }
+
+.action-link { display: inline-block; padding: .55rem .85rem; border-radius: .4rem; background: #17498b; color: white; }
+.lead-filters { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.lead-filters [aria-current] { font-weight: 700; }
+.lead-list { padding: 0; list-style: none; }
+.lead-list p:last-child { margin-bottom: 0; }
+.lead-summary { margin: 0; }
+.lead-summary dt { font-weight: 700; }
+.lead-summary dd { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+.lead-summary dd:last-child { margin-bottom: 0; }
+.lead-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem; }
+.lead-forms .panel { min-width: 0; margin: 0; }
+.panel select { display: block; box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; border: 1px solid #77869a; border-radius: .4rem; margin-bottom: 1rem; }
+.complete-follow-up { margin-top: .75rem; }
+.lead-history { margin-bottom: 0; padding-left: 1.5rem; }
+.lead-history li + li { margin-top: .8rem; }
+.lead-history span { display: block; }

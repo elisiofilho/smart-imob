@@ -1,0 +1,27 @@
+<h1>Registrar lead</h1>
+
+<section class="panel">
+  <% if @lead.errors.any? && !flash.alert %>
+    <ul class="alert" role="alert">
+      <% @lead.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: @lead do |form| %>
+    <%= form.label :name, "Nome" %>
+    <%= form.text_field :name, required: true %>
+    <%= form.label :phone, "Telefone" %>
+    <%= form.telephone_field :phone, required: true %>
+    <%= form.label :development_name, "Empreendimento de interesse" %>
+    <%= form.text_field :development_name %>
+    <%= form.label :received_at, "Entrada em Maceió (em branco para agora)" %>
+    <%= form.datetime_local_field :received_at %>
+    <% if current_user.manager? %>
+      <%= form.label :assignee_id, "Responsável" %>
+      <%= form.collection_select :assignee_id, @brokers, :id, :name, include_blank: "Sem responsável" %>
+    <% end %>
+    <%= form.submit "Registrar lead" %>
+  <% end %>
+</section>
