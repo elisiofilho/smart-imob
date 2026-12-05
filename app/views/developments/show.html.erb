@@ -15,8 +15,8 @@
     <div><dt>Previsão de entrega</dt><dd><%= @development.delivery_forecast.presence || "Não informada" %></dd></div>
     <div><dt>Atualizado em</dt><dd><%= l(@development.updated_at, format: :operational) %></dd></div>
   </dl>
-  <% if @development.materials_url.present? %>
-    <p><%= link_to "Acessar materiais de venda", @development.materials_url %></p>
+  <% if (materials = @development.materials_web_uri) %>
+    <p><%= link_to "Acessar materiais de venda", materials.to_s %></p>
   <% end %>
   <% if @development.notes.present? %>
     <h2>Observações comerciais</h2>

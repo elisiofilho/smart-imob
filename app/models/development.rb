@@ -11,16 +11,18 @@ class Development < ApplicationRecord
     where('name COLLATE "und-x-icu" ILIKE :pattern OR location COLLATE "und-x-icu" ILIKE :pattern', pattern: pattern)
   }
 
+  def materials_web_uri
+    return if materials_url.blank?
+
+    uri = URI.parse(materials_url)
+    uri if uri.is_a?(URI::HTTP) && uri.host.present?
+  rescue URI::InvalidURIError
+    nil
+  end
+
   private
 
   def materials_url_is_web_url
-    return if materials_url.blank?
-
-    url = URI.parse(materials_url)
-    return if url.is_a?(URI::HTTP) && url.host.present?
-
-    errors.add(:materials_url, :invalid_web_url)
-  rescue URI::InvalidURIError
-    errors.add(:materials_url, :invalid_web_url)
+    errors.add(:materials_url, :invalid_web_url) if materials_url.present? && materials_web_uri.nil?
   end
 end
