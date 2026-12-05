@@ -1,0 +1,55 @@
+# PostgreSQL. Versions 9.3 and up are supported.
+#
+# Install the pg driver:
+#   gem install pg
+# On macOS with Homebrew:
+#   gem install pg -- --with-pg-config=/opt/homebrew/bin/pg_config
+# On Windows:
+#   gem install pg
+#       Choose the win32 build.
+#       Install PostgreSQL and put its /bin directory on your path.
+#
+# Configure Using Gemfile
+# gem "pg"
+#
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # For details on connection pooling, see Rails configuration guide
+  # https://guides.rubyonrails.org/configuring.html#database-pooling
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+
+development:
+  <<: *default
+  url: postgresql:///smart_imob_development
+
+# Warning: The database defined as "test" will be erased and
+# re-generated from your development database when you run "rake".
+# Do not set this db to the same as development or production.
+test:
+  <<: *default
+  url: postgresql:///smart_imob_test
+
+# Os URLs explícitos impedem que uma DATABASE_URL herdada do SIS seja aplicada.
+# Em desenvolvimento e teste, use PGHOST, PGPORT, PGUSER e PGPASSWORD
+# para configurar o servidor PostgreSQL mantendo os nomes dos bancos acima.
+# Em produção, configure as URLs próprias do Smart Imob por ambiente.
+production:
+  primary: &primary_production
+    <<: *default
+    url: <%= ENV.fetch("SMART_IMOB_DATABASE_URL", "postgresql:///smart_imob_production") %>
+    username: smart_imob
+    password: <%= ENV["SMART_IMOB_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    url: <%= ENV.fetch("SMART_IMOB_CACHE_DATABASE_URL", "postgresql:///smart_imob_production_cache") %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    url: <%= ENV.fetch("SMART_IMOB_QUEUE_DATABASE_URL", "postgresql:///smart_imob_production_queue") %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    url: <%= ENV.fetch("SMART_IMOB_CABLE_DATABASE_URL", "postgresql:///smart_imob_production_cable") %>
+    migrations_paths: db/cable_migrate

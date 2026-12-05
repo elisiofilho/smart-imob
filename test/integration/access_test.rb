@@ -1,0 +1,74 @@
+require "test_helper"
+
+class AccessTest < ActionDispatch::IntegrationTest
+  PASSWORD = "senha ficticia de teste"
+
+  setup do
+    @manager = User.create!(name: "Pessoa Gestora", email: "gestor@example.test", role: :manager, password: PASSWORD)
+  end
+
+  test "manager registers a broker and the broker can sign in but cannot manage accounts" do
+    sign_in(" GESTOR@example.test ")
+    assert_redirected_to root_path
+    follow_redirect!
+    assert_select "strong", "Gestor"
+
+    assert_difference "User.broker.count", 1 do
+      post brokers_path, params: { user: { name: "Pessoa Corretora", email: "CORRETOR@example.test",
+                                             password: PASSWORD, role: "manager", active: false } }
+      assert_redirected_to brokers_path
+    end
+    follow_redirect!
+    assert_select "td", "corretor@example.test"
+    assert_select "td", "Ativa"
+
+    delete session_path
+    assert_redirected_to new_session_path
+    sign_in("corretor@example.test")
+    assert_redirected_to root_path
+    follow_redirect!
+    assert_select "strong", "Corretor"
+    assert_select "nav a", text: "Corretores", count: 0
+
+    get brokers_path
+    assert_response :forbidden
+    assert_no_difference "User.count" do
+      post brokers_path, params: { user: { name: "Outra Pessoa", email: "outro@example.test", password: PASSWORD } }
+      assert_response :forbidden
+    end
+  end
+
+  test "anonymous and deactivated accounts cannot access protected pages" do
+    get brokers_path
+    assert_redirected_to new_session_path
+    sign_in(@manager.email)
+    @manager.update!(active: false)
+    get root_path
+    assert_redirected_to new_session_path
+    sign_in(@manager.email)
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", "E-mail ou senha inválidos."
+  end
+
+  test "invalid passwords and duplicate emails are rejected" do
+    sign_in(@manager.email, password: "incorreta")
+    assert_response :unprocessable_entity
+    sign_in(@manager.email)
+
+    assert_no_difference "User.count" do
+      post brokers_path, params: { user: { name: "Pessoa", email: "nova@example.test", password: "curta" } }
+      assert_response :unprocessable_entity
+      assert_select "li", "Senha deve ter pelo menos 12 caracteres"
+
+      post brokers_path, params: { user: { name: "Pessoa", email: " GESTOR@example.test ", password: PASSWORD } }
+      assert_response :unprocessable_entity
+      assert_select "li", "E-mail já está cadastrado"
+    end
+  end
+
+  private
+
+  def sign_in(email, password: PASSWORD)
+    post session_path, params: { email: email, password: password }
+  end
+end

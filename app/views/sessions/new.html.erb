@@ -1,0 +1,11 @@
+<% content_for :title, "Entrar · Smart Imob" %>
+<section class="panel login">
+  <h1>Acessar o Smart Imob</h1>
+  <%= form_with url: session_path do |form| %>
+    <%= form.label :email, "E-mail" %>
+    <%= form.email_field :email, required: true, autocomplete: "username" %>
+    <%= form.label :password, "Senha" %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    <%= form.submit "Entrar" %>
+  <% end %>
+</section>

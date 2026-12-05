@@ -1,0 +1,36 @@
+pt-BR:
+  date:
+    formats:
+      calendar: "%d/%m/%Y"
+  time:
+    formats:
+      operational: "%d/%m/%Y às %H:%M"
+  activerecord:
+    attributes:
+      lead:
+        name: Nome
+        phone: Telefone
+        received_at: Data de entrada
+        assignee: Responsável
+        stage: Etapa
+        next_action: Próxima ação
+        next_action_on: Data da próxima ação
+      user:
+        email: E-mail
+        name: Nome
+        password: Senha
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              taken: já está cadastrado
+  errors:
+    messages:
+      blank: é obrigatório
+      invalid: é inválido
+      inclusion: contém uma opção inválida
+      too_short:
+        one: deve ter pelo menos %{count} caractere
+        other: deve ter pelo menos %{count} caracteres
+      password_too_long: deve ter no máximo 72 bytes

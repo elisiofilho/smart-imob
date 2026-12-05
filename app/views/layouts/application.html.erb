@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= content_for(:title) || "Smart Imob" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Smart Imob">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <% if current_user %>
+      <header class="site-header">
+        <nav aria-label="Menu principal">
+          <%= link_to "Smart Imob", root_path, class: "brand" %>
+          <%= link_to "Carteira de leads", leads_path %>
+          <% if current_user.manager? %>
+            <%= link_to "Corretores", brokers_path %>
+          <% end %>
+          <%= button_to "Sair", session_path, method: :delete, class: "secondary" %>
+        </nav>
+      </header>
+    <% end %>
+    <main>
+      <% if flash.notice %><p class="notice" role="status"><%= flash.notice %></p><% end %>
+      <% if flash.alert %><p class="alert" role="alert"><%= flash.alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>
