@@ -4,7 +4,7 @@ Aplicação Rails para a operação comercial da imobiliária Maison. A aplicaç
 
 ## Desenvolvimento local
 
-Use Ruby 3.4.1 e PostgreSQL. A validação local usou Rails 8.1.4.1 e PostgreSQL 15.
+Use Ruby 3.4.13 e PostgreSQL. A validação local usou Rails 8.1.4.1 e PostgreSQL 15.
 
 ```sh
 bundle install
