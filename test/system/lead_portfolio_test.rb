@@ -1,7 +1,7 @@
 require "test_helper"
 
 class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ]
+  driven_by :selenium, using: :headless_firefox, screen_size: [ 390, 844 ]
 
   test "broker registers a lead and completes a follow-up in the browser" do
     password = "senha ficticia para teste"
