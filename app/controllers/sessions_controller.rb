@@ -11,7 +11,8 @@ class SessionsController < ApplicationController
 
   def create
     credentials = params.permit(:email, :password)
-    user = User.authenticate_by(email: credentials[:email].to_s, password: credentials[:password].to_s)
+    @email = credentials[:email].to_s
+    user = User.authenticate_by(email: @email, password: credentials[:password].to_s)
 
     if user&.active?
       reset_session

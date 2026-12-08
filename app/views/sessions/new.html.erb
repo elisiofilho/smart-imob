@@ -1,11 +1,39 @@
 <% content_for :title, "Entrar · Smart Imob" %>
-<section class="panel login">
-  <h1>Acessar o Smart Imob</h1>
-  <%= form_with url: session_path do |form| %>
-    <%= form.label :email, "E-mail" %>
-    <%= form.email_field :email, required: true, autocomplete: "username" %>
-    <%= form.label :password, "Senha" %>
-    <%= form.password_field :password, required: true, autocomplete: "current-password" %>
-    <%= form.submit "Entrar" %>
-  <% end %>
-</section>
+<% content_for :main_class, "login-page" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<div class="login">
+  <div class="login-brand">
+    <picture>
+      <source media="(min-width: 48rem)" srcset="<%= asset_path("maison-white.webp") %>">
+      <%= image_tag "maison-blue.webp", alt: "", width: 148, height: 140, class: "login-logo" %>
+    </picture>
+    <span>Maison Imobiliária</span>
+  </div>
+
+  <section class="login-content" aria-labelledby="login-title">
+    <h1 id="login-title">Acessar o Smart Imob</h1>
+    <% if flash.notice %><p class="notice" role="status"><%= flash.notice %></p><% end %>
+    <% if flash.alert %><p class="alert" role="alert"><%= flash.alert %></p><% end %>
+
+    <%= form_with url: session_path do |form| %>
+      <div class="login-field">
+        <%= form.label :email, "E-mail" %>
+        <%= form.email_field :email, value: @email, required: true, autocomplete: "username",
+              autocapitalize: "none", spellcheck: false %>
+      </div>
+      <div class="login-field" data-controller="password-visibility">
+        <%= form.label :password, "Senha" %>
+        <div class="login-password">
+          <%= form.password_field :password, required: true, autocomplete: "current-password",
+                data: { password_visibility_target: "input" } %>
+          <button type="button" class="login-password-toggle" aria-controls="password" hidden
+                  data-password-visibility-target="button" data-action="password-visibility#toggle">Mostrar senha</button>
+        </div>
+      </div>
+      <%= form.submit "Entrar", class: "login-submit" %>
+    <% end %>
+  </section>
+</div>
