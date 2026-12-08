@@ -11,8 +11,10 @@ bundle install
 bin/rails db:prepare
 RAILS_ENV=test bin/rails db:prepare
 bin/rails test
-bin/rails server
+bin/dev
 ```
+
+No macOS com PostgreSQL 15 via Homebrew, `bin/dev` inicia o serviço quando necessário, aguarda a porta 5432 e sobe o Rails. Para usar outra instância, informe `PGHOST` ou `PGPORT` ao executar o comando.
 
 Os bancos locais são `smart_imob_development` e `smart_imob_test`. Para configurar a conexão ao PostgreSQL, use `PGHOST`, `PGPORT`, `PGUSER` e `PGPASSWORD`. As URLs locais explícitas ignoram uma eventual `DATABASE_URL` herdada do SIS.
 
