@@ -39,9 +39,11 @@
         </nav>
       </header>
     <% end %>
-    <main>
-      <% if flash.notice %><p class="notice" role="status"><%= flash.notice %></p><% end %>
-      <% if flash.alert %><p class="alert" role="alert"><%= flash.alert %></p><% end %>
+    <main class="<%= content_for(:main_class) %>">
+      <% unless content_for?(:main_class) %>
+        <% if flash.notice %><p class="notice" role="status"><%= flash.notice %></p><% end %>
+        <% if flash.alert %><p class="alert" role="alert"><%= flash.alert %></p><% end %>
+      <% end %>
       <%= yield %>
     </main>
   </body>

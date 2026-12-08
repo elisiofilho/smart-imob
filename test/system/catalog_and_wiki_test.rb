@@ -79,6 +79,11 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     visit new_session_path
     fill_in "E-mail", with: user.email
     fill_in "Senha", with: password
+    assert_selector ".login-brand", text: /Maison Imobiliária/i
+    click_on "Mostrar senha"
+    assert_selector "input#password[type='text']"
+    click_on "Ocultar senha"
+    assert_selector "input#password[type='password']"
     click_on "Entrar"
     assert_selector "h1", text: "Dashboard comercial"
   end
