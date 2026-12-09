@@ -33,6 +33,8 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     sign_in(@broker)
     get developments_path, params: { q: "ponta verde" }
     assert_select "a", "Mirante"
+    assert_select ".resource-list p", "Rua das Flores, 10"
+    assert_select ".resource-list p", text: "Ponta Verde", count: 0
     get developments_path, params: { q: "%" }
     assert_select "a", text: "Mirante", count: 0
     get development_path(item)

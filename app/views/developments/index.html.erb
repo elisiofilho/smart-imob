@@ -17,7 +17,7 @@
     <% @developments.each do |development| %>
       <li class="panel">
         <h2><%= link_to development.name, development %></h2>
-        <% if development.location.present? %><p><%= development.location %></p><% end %>
+        <% if development.address.present? %><p><%= development.address %></p><% end %>
         <% if development.unit_types.present? %><p><%= development.unit_types %></p><% end %>
       </li>
     <% end %>
