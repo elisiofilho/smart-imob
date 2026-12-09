@@ -31,6 +31,10 @@ class Development < ApplicationRecord
     self.materials_links = text.to_s.lines.map(&:strip).reject(&:blank?).uniq
   end
 
+  def location_web_uri
+    web_uri(location.to_s.strip)
+  end
+
   def materials_web_uris
     materials_links.filter_map { |link| web_uri(link) }
   end

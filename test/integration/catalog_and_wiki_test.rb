@@ -43,6 +43,11 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_select "a[href='https://example.test/planta']", count: 1
     assert_select "dd", "Mais de R$ 500 mil até R$ 750 mil"
     assert_select "dd", "Rua das Flores, 10"
+    assert_select "dd", "Ponta Verde"
+
+    item.update!(location: "https://example.test/mapa")
+    get development_path(item)
+    assert_select "dd a[href='https://example.test/mapa'][target='_blank']", "Abrir localização"
     assert_select "dd", "Construtora Mirante"
     assert_select "dd", "Apartamento"
     assert_select "dd", "10/03/2028"

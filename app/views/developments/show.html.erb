@@ -10,7 +10,16 @@
 <section class="panel">
   <dl class="resource-facts">
     <div><dt>Endereço</dt><dd><%= @development.address.presence || "Não informado" %></dd></div>
-    <div><dt>Localização</dt><dd><%= @development.location.presence || "Não informada" %></dd></div>
+    <div>
+      <dt>Localização</dt>
+      <dd>
+        <% if (location_uri = @development.location_web_uri) %>
+          <%= link_to "Abrir localização", location_uri.to_s, target: "_blank", rel: "noopener noreferrer" %>
+        <% else %>
+          <%= @development.location.presence || "Não informada" %>
+        <% end %>
+      </dd>
+    </div>
     <div><dt>Construtora ou proprietário</dt><dd><%= @development.builder_or_owner.presence || "Não informado" %></dd></div>
     <div><dt>Tipo do empreendimento</dt><dd><%= @development.unit_types.presence || "Não informado" %></dd></div>
     <div><dt>Faixa de preço</dt><dd><%= @development.price_range.presence || "Não informada" %></dd></div>
