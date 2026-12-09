@@ -16,8 +16,10 @@
   <ul class="resource-list">
     <% @articles.each do |article| %>
       <li class="panel">
-        <h2><%= link_to article.title, article %></h2>
-        <% if article.category.present? %><p><%= article.category %></p><% end %>
+        <div class="resource-card-heading">
+          <h2><%= link_to article.title, article %></h2>
+          <% if article.category.present? %><span class="resource-tag"><%= article.category %></span><% end %>
+        </div>
       </li>
     <% end %>
   </ul>
