@@ -16,9 +16,11 @@
   <ul class="resource-list">
     <% @developments.each do |development| %>
       <li class="panel">
-        <h2><%= link_to development.name, development %></h2>
-        <% if development.location.present? %><p><%= development.location %></p><% end %>
-        <% if development.unit_types.present? %><p><%= development.unit_types %></p><% end %>
+        <div class="resource-card-heading">
+          <h2><%= link_to development.name, development %></h2>
+          <% if development.unit_types.present? %><span class="resource-tag"><%= development.unit_types %></span><% end %>
+        </div>
+        <% if development.address.present? %><p><%= development.address %></p><% end %>
       </li>
     <% end %>
   </ul>
