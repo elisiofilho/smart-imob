@@ -448,3 +448,5 @@ a.dashboard-card:hover span { text-decoration: underline; }
   .login-logo { width: clamp(6rem, 12vw, 9.25rem); }
   .login-content { align-self: center; }
 }
+
+.development-footer { margin-top: 1.25rem; padding-top: .75rem; border-top: 1px solid var(--maison-border); color: var(--maison-muted); font-size: .875rem; }
