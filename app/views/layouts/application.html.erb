@@ -14,9 +14,7 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= favicon_link_tag "maison-blue.webp", type: "image/webp" %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -25,21 +23,9 @@
 
   <body>
     <% if current_user %>
-      <header class="site-header">
-        <nav aria-label="Menu principal">
-          <%= link_to "Smart Imob", root_path, class: "brand" %>
-          <%= link_to "Carteira de leads", leads_path %>
-          <%= link_to "Empreendimentos", developments_path %>
-          <%= link_to "Wiki", wiki_articles_path %>
-          <%= link_to "Plantões", shifts_path if current_user.broker? %>
-          <% if current_user.manager? %>
-            <%= link_to "Corretores", brokers_path %>
-          <% end %>
-          <%= button_to "Sair", session_path, method: :delete, class: "secondary" %>
-        </nav>
-      </header>
+      <%= render "layouts/navigation" %>
     <% end %>
-    <main class="<%= content_for(:main_class) %>">
+    <main id="main-content" tabindex="-1" class="<%= content_for(:main_class) %>">
       <% unless content_for?(:main_class) %>
         <% if flash.notice %><p class="notice" role="status"><%= flash.notice %></p><% end %>
         <% if flash.alert %><p class="alert" role="alert"><%= flash.alert %></p><% end %>

@@ -12,11 +12,14 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     fill_in "Senha", with: password
     click_on "Entrar"
     assert_selector "h1", text: "Dashboard comercial"
+    assert_selector ".site-nav .brand img"
+    assert_selector ".site-nav [aria-current='page']", text: "Painel"
     within("nav") { click_on "Plantões" }
     select "Remoto", from: "Tipo de plantão"
     click_on "Iniciar plantão"
     assert_text "Plantão iniciado."
     click_on "Carteira de leads"
+    assert_selector ".site-nav [aria-current='page']", text: "Carteira de leads"
     click_on "Registrar lead"
     fill_in "Nome", with: "Pessoa Fictícia"
     fill_in "Telefone", with: "82999999999"

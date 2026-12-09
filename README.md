@@ -49,3 +49,10 @@ O editor visual da wiki permite formatar conteúdo e inserir imagens JPG, PNG, G
 ## Validação
 
 `bin/rails test` verifica autenticação, cadastro de corretores, carteira, movimentações, plantões, atendimento e indicadores. `bin/rails test:system` percorre o fluxo de corretor no Firefox.
+
+
+## Identidade visual
+
+Os estilos compartilhados ficam em `app/assets/stylesheets/application.css`. Use as variáveis `--maison-*` para manter a mesma paleta do login. Azul-marinho identifica a marca e as ações principais, dourado destaca a navegação, e superfícies claras organizam o conteúdo. Os títulos usam Georgia e os textos de interface usam a fonte do sistema.
+
+Use `.panel` para agrupar conteúdo, `.action-link` para ações principais de navegação e `.secondary` para botões secundários. O cabeçalho em `app/views/layouts/_navigation.html.erb` usa o logo branco. Para fundos claros, use a versão azul. Mantenha o foco visível e a navegação acessível por teclado.

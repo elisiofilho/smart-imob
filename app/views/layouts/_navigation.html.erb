@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main-content">Ir para o conteúdo</a>
+<header class="site-header">
+  <nav class="site-nav" aria-label="Menu principal">
+    <%= link_to root_path, class: "brand" do %>
+      <%= image_tag "maison-white.webp", width: 30, height: 28, alt: "" %>
+      <span>Smart Imob<small>Maison Imobiliária</small></span>
+    <% end %>
+
+    <ul class="site-nav-links">
+      <li><%= section_link_to "Painel", root_path, "dashboard" %></li>
+      <li><%= section_link_to "Carteira de leads", leads_path, %w[leads service_sessions] %></li>
+      <li><%= section_link_to "Empreendimentos", developments_path, "developments" %></li>
+      <li><%= section_link_to "Wiki", wiki_articles_path, "wiki_articles" %></li>
+      <% if current_user.broker? %>
+        <li><%= section_link_to "Plantões", shifts_path, "shifts" %></li>
+      <% end %>
+      <% if current_user.manager? %>
+        <li><%= section_link_to "Corretores", brokers_path, "brokers" %></li>
+      <% end %>
+    </ul>
+
+    <%= button_to "Sair", session_path, method: :delete, class: "secondary" %>
+  </nav>
+</header>
