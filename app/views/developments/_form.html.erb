@@ -33,5 +33,9 @@
   <%= form.text_area :materials_links_text, rows: 4, aria: { describedby: "materials-links-help" } %>
   <%= form.label :notes, "Observações comerciais" %>
   <%= form.text_area :notes, rows: 5 %>
+  <%= form.label :photos, "Adicionar fotos" %>
+  <p id="development-photos-help" class="field-hint">Selecione até 10 fotos por vez em JPG, PNG, WebP ou GIF, com até 10 MB cada.</p>
+  <%= form.file_field :photos, multiple: true, include_hidden: false, accept: Development::PHOTO_TYPES.join(","),
+        aria: { describedby: "development-photos-help" } %>
   <%= form.submit "Salvar empreendimento" %>
 <% end %>

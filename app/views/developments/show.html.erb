@@ -48,6 +48,7 @@
     <h2>Observações comerciais</h2>
     <p class="resource-text"><%= @development.notes %></p>
   <% end %>
+  <%= render "photos", development: @development, editable: false %>
   <footer class="record-footer">
     Atualizado em <time datetime="<%= @development.updated_at.iso8601 %>"><%= l(@development.updated_at, format: :operational) %></time>
   </footer>

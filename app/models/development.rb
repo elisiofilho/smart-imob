@@ -1,6 +1,12 @@
 require "uri"
 
 class Development < ApplicationRecord
+  PHOTO_TYPES = %w[ image/jpeg image/png image/webp image/gif ].freeze
+  MAX_PHOTO_BYTES = 10.megabytes
+  MAX_PHOTOS_PER_UPLOAD = 10
+
+  has_many_attached :photos
+
   TYPES = %w[ Casa Apartamento Terreno ].freeze
   PRICE_RANGES = [
     "Até R$ 250 mil",

@@ -9,6 +9,48 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     @other = User.create!(name: "Outra pessoa", email: "outro@example.test", password: PASSWORD)
   end
 
+  test "managers maintain the gallery and brokers can view its photos" do
+    sign_in(@manager)
+    post developments_path, params: {
+      development: { name: "Mirante", photos: [ fixture_file_upload("wiki-image.png", "image/png") ] }
+    }
+    item = Development.find_by!(name: "Mirante")
+    assert_redirected_to item
+    original = item.photos_attachments.sole
+
+    patch development_path(item), params: {
+      development: { photos: [ fixture_file_upload("wiki-image.png", "image/png") ] }
+    }
+    assert_redirected_to item
+    assert_equal 2, item.photos_attachments.count
+
+    patch development_path(item), params: { development: { photos: [ original.blob.signed_id ] } }
+    assert_response :unprocessable_entity
+    assert_equal 2, item.photos_attachments.count
+
+    path = development_photo_path(item, original)
+    delete session_path
+    get path
+    assert_redirected_to new_session_path
+
+    sign_in(@broker)
+    get development_path(item)
+    assert_select ".development-photo-grid img", count: 2
+    get path
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal file_fixture("wiki-image.png").binread, response.body.b
+    delete path
+    assert_response :forbidden
+
+    sign_in(@manager)
+    delete path
+    assert_redirected_to edit_development_path(item)
+    get path
+    assert_response :not_found
+    assert_equal 1, item.photos_attachments.count
+  end
+
   test "manager maintains the catalog and the broker links an item without losing the original interest" do
     sign_in(@manager)
     post developments_path, params: {
