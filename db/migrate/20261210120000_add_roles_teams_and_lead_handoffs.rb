@@ -2,7 +2,7 @@ class AddRolesTeamsAndLeadHandoffs < ActiveRecord::Migration[8.1]
   def up
     create_table :teams do |t|
       t.string :name, null: false
-      t.references :manager, foreign_key: { to_table: :users }
+      t.references :manager, foreign_key: { to_table: :users }, index: false
       t.timestamps
     end
     add_index :teams, :name, unique: true
