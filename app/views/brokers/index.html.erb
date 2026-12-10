@@ -30,13 +30,11 @@
   <% else %>
     <div class="broker-table broker-table--accounts">
       <table>
-        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Status</th><th scope="col">Ação</th><th scope="col">Histórico</th><th scope="col">Editar</th></tr></thead>
+        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Status</th><th scope="col">Ação</th><th scope="col">Editar</th></tr></thead>
         <tbody>
           <% @brokers.each do |broker| %>
             <tr>
-              <td>
-                <%= broker.name %>
-              </td>
+              <td><%= link_to broker.name, broker_path(broker) %></td>
               <td><%= broker.email %></td>
               <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
               <td>
@@ -47,7 +45,6 @@
                   <%= button_to "Reativar", reactivate_broker_path(broker), method: :patch %>
                 <% end %>
               </td>
-              <td><%= link_to "Histórico", broker_access_history_path(broker) %></td>
               <td><%= link_to "Editar", edit_broker_path(broker) %></td>
             </tr>
           <% end %>

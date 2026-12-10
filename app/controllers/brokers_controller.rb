@@ -6,6 +6,11 @@ class BrokersController < ApplicationController
     load_brokers
   end
 
+  def show
+    @broker = User.broker.find(params[:id])
+    @access_events = @broker.broker_access_events.includes(:actor).order(created_at: :desc, id: :desc)
+  end
+
   def create
     @broker = User.new(params.expect(user: [ :name, :email, :password, :profile_photo ]))
     @broker.role = :broker
