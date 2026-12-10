@@ -67,6 +67,15 @@ main:focus { outline: none; }
 .site-nav button.secondary { background: transparent; color: inherit; border-color: #ffffff66; }
 .site-nav button.secondary:hover { background: #ffffff1f; }
 .account-actions { display: flex; align-items: center; gap: .65rem; margin-inline-start: auto; }
+.account-name {
+  max-width: clamp(4rem, 18vw, 12rem);
+  overflow: hidden;
+  color: var(--maison-surface);
+  font-size: .875rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .account-avatar {
   display: grid;
   width: 2.65rem;
