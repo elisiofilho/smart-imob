@@ -300,6 +300,9 @@ th:last-child { width: 19%; }
 a.dashboard-card:hover span { text-decoration: underline; }
 .dashboard-card strong { font-size: 1.75rem; }
 
+.broker-table { overflow-x: auto; }
+.broker-table table { min-width: 40rem; }
+
 .dashboard-table { overflow-x: auto; }
 .dashboard-table table { table-layout: auto; }
 .dashboard-table td, .dashboard-table th { width: auto; padding: .6rem; white-space: nowrap; border-color: var(--maison-border); }

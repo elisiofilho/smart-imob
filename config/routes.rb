@@ -15,7 +15,12 @@ Rails.application.routes.draw do
     patch :finish, on: :member
   end
   resource :session, only: %i[ new create destroy ]
-  resources :brokers, only: %i[ index create ]
+  resources :brokers, only: %i[ index create ] do
+    member do
+      patch :deactivate
+      patch :reactivate
+    end
+  end
   resources :developments, except: :destroy do
     resources :photos, controller: "development_photos", only: %i[ show destroy ]
   end

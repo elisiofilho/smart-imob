@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "broker_access_events", force: :cascade do |t|
+    t.bigint "broker_id", null: false
+    t.bigint "actor_id", null: false
+    t.boolean "active", null: false
+    t.datetime "created_at", null: false
+    t.index ["actor_id"], name: "index_broker_access_events_on_actor_id"
+    t.index ["broker_id"], name: "index_broker_access_events_on_broker_id"
   end
 
   create_table "developments", force: :cascade do |t|
@@ -137,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "session_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.check_constraint "role::text = ANY (ARRAY['manager'::character varying, 'broker'::character varying]::text[])", name: "users_valid_role"
   end
@@ -151,6 +161,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_193000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "broker_access_events", "users", column: "actor_id"
+  add_foreign_key "broker_access_events", "users", column: "broker_id"
   add_foreign_key "lead_events", "leads"
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"

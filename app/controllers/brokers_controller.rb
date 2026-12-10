@@ -20,10 +20,31 @@ class BrokersController < ApplicationController
     render_invalid_broker
   end
 
+  def deactivate
+    change_access(false, "Acesso do corretor desativado.")
+  end
+
+  def reactivate
+    change_access(true, "Acesso do corretor reativado.")
+  end
+
   private
+
+  def change_access(active, notice)
+    broker = User.broker.find(params[:id])
+    broker.with_lock do
+      if broker.active? != active
+        broker.update!(active: active, session_version: broker.session_version + 1)
+        broker.broker_access_events.create!(active: active, actor: current_user)
+      end
+    end
+
+    redirect_to brokers_path, notice: notice, status: :see_other
+  end
 
   def load_brokers
     @brokers = User.broker.order(:name, :id)
+    @access_history = BrokerAccessEvent.includes(:actor).order(created_at: :desc, id: :desc).group_by(&:broker_id)
   end
 
   def render_invalid_broker

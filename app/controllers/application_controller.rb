@@ -8,7 +8,7 @@ class ApplicationController < ActionController::Base
   private
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id], active: true) if session[:user_id]
+    @current_user ||= User.find_by(id: session[:user_id], active: true, session_version: session[:user_version] || 0) if session[:user_id]
   end
 
   def authenticate
