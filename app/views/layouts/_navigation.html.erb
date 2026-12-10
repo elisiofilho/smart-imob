@@ -22,7 +22,7 @@
     <div class="account-actions">
       <div class="account-avatar" role="img" aria-label="Foto de <%= current_user.name %>">
         <% if current_user.profile_photo.attached? %>
-          <%= image_tag current_user.profile_photo, alt: "" %>
+          <%= image_tag profile_photo_path, alt: "" %>
         <% else %>
           <span aria-hidden="true"><%= current_user.name.split.map { |part| part[0] }.first(2).join.upcase %></span>
         <% end %>
