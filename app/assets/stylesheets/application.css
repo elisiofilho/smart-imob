@@ -327,10 +327,14 @@ a.dashboard-card:hover span { text-decoration: underline; }
 
 .broker-table { overflow-x: auto; }
 .broker-table table { min-width: 40rem; }
-.broker-table--accounts th:nth-child(1) { width: 22%; }
-.broker-table--accounts th:nth-child(2) { width: 34%; }
-.broker-table--accounts th:nth-child(3) { width: 18%; }
-.broker-table--accounts th:nth-child(4) { width: 26%; }
+.broker-table--accounts table { min-width: 62rem; }
+.broker-table--accounts th, .broker-table--accounts td { white-space: nowrap; }
+.broker-table--accounts th:nth-child(1) { width: 17%; }
+.broker-table--accounts th:nth-child(2) { width: 26%; }
+.broker-table--accounts th:nth-child(3) { width: 16%; }
+.broker-table--accounts th:nth-child(4) { width: 15%; }
+.broker-table--accounts th:nth-child(5) { width: 13%; }
+.broker-table--accounts th:nth-child(6) { width: 13%; }
 .broker-profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .broker-profile-actions form { margin: 0; }
 .broker-access-history li { align-items: center; }

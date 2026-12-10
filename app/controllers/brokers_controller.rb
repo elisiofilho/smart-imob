@@ -2,8 +2,12 @@ class BrokersController < ApplicationController
   before_action :require_admin
 
   def index
-    @broker = User.new
     load_brokers
+  end
+
+  def new
+    @broker = User.new
+    load_teams
   end
 
   def show
@@ -16,7 +20,7 @@ class BrokersController < ApplicationController
 
     if apply_team_assignment && @broker.save
       sync_manager_team
-      redirect_to brokers_path, notice: "Corretor cadastrado.", status: :see_other
+      redirect_to brokers_path, notice: "Usuário cadastrado.", status: :see_other
     else
       render_invalid_broker
     end
@@ -75,6 +79,9 @@ class BrokersController < ApplicationController
 
   def load_brokers
     @brokers = User.where.not(role: :admin).or(User.where(role: :admin).where.not(id: current_user.id)).order(:name, :id)
+  end
+
+  def load_teams
     @teams = Team.order(:name)
   end
 
@@ -105,7 +112,7 @@ class BrokersController < ApplicationController
 
   def render_invalid_broker
     @broker.password = nil
-    load_brokers
-    render :index, status: :unprocessable_entity
+    load_teams
+    render :new, status: :unprocessable_entity
   end
 end
