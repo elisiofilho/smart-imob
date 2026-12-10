@@ -147,7 +147,12 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     post wiki_articles_path, params: { wiki_article: { title: "Agendar visita", category: "Visitas", body: "Confirme a disponibilidade." } }
     article = WikiArticle.find_by!(title: "Agendar visita")
     assert_redirected_to wiki_article_path(article)
-    patch wiki_article_path(article), params: { wiki_article: { body: "Combine o horário com o cliente.\nConfirme na véspera." } }
+    follow_redirect!
+    assert_select ".record-footer", /Cadastrado em/
+    assert_select ".record-footer time", count: 1
+    travel 1.minute do
+      patch wiki_article_path(article), params: { wiki_article: { body: "Combine o horário com o cliente.\nConfirme na véspera." } }
+    end
     assert_redirected_to wiki_article_path(article)
 
     sign_in(@broker)
@@ -156,6 +161,8 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_select ".resource-card-heading .resource-tag", "Visitas"
     get wiki_article_path(article)
     assert_select ".resource-text", /Confirme na véspera/
+    assert_select ".record-footer div", /Atualizado em/
+    assert_select ".record-footer time", count: 2
     assert_select "a", text: "Editar procedimento", count: 0
     patch wiki_article_path(article), params: { wiki_article: { title: "Alteração proibida" } }
     assert_response :forbidden
