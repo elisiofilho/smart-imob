@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -147,8 +147,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "session_version", default: 0, null: false
+    t.string "whatsapp_phone"
+    t.string "creci_number"
+    t.string "creci_state"
+    t.date "started_on"
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['manager'::character varying, 'broker'::character varying]::text[])", name: "users_valid_role"
+    t.check_constraint "role::text = ANY (ARRAY['manager'::character varying::text, 'broker'::character varying::text])", name: "users_valid_role"
   end
 
   create_table "wiki_articles", force: :cascade do |t|
