@@ -65,7 +65,7 @@ class BrokersController < ApplicationController
       end
     end
 
-    redirect_to brokers_path, notice: notice, status: :see_other
+    redirect_to broker_path(broker), notice: notice, status: :see_other
   end
 
   def load_brokers

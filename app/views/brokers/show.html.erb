@@ -6,7 +6,15 @@
     <h1><%= @broker.name %></h1>
     <span class="resource-tag"><%= @broker.active? ? "Conta ativa" : "Conta inativa" %></span>
   </div>
-  <%= link_to "Editar cadastro", edit_broker_path(@broker), class: "action-link" %>
+  <div class="broker-profile-actions">
+    <% if @broker.active? %>
+      <%= button_to "Desativar acesso", deactivate_broker_path(@broker), method: :patch,
+            class: "secondary", form: { data: { turbo_confirm: "Desativar o acesso de #{@broker.name}?" } } %>
+    <% else %>
+      <%= button_to "Reativar acesso", reactivate_broker_path(@broker), method: :patch %>
+    <% end %>
+    <%= link_to "Editar cadastro", edit_broker_path(@broker), class: "action-link" %>
+  </div>
 </div>
 
 <section class="panel">
