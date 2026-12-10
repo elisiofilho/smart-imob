@@ -52,7 +52,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", "E-mail ou senha inválidos."
   end
 
-  test "manager can revoke and restore broker access with a permanent history" do
+  test "admin can revoke and restore broker access with a permanent history" do
     broker = create_test_user!(name: "Pessoa Corretora", email: "corretor@example.test", password: PASSWORD)
     shift = Shift.create!(broker: broker, mode: "remote", started_at: Time.current)
     broker_session = open_session
@@ -79,9 +79,13 @@ class AccessTest < ActionDispatch::IntegrationTest
     patch reactivate_broker_path(broker)
     assert_redirected_to broker_path(broker)
     follow_redirect!
-    assert_select "details li", /Desativado por Pessoa Gestora/
-    assert_select "details li", /Reativado por Pessoa Gestora/
-    assert_select "details time[datetime]", count: 2
+    assert_select ".broker-access-history li", count: 2 do |entries|
+      [ "Acesso reativado", "Acesso desativado" ].zip(entries).each do |action, entry|
+        assert_select entry, "strong", text: action
+        assert_select entry, "span", text: "Por Pessoa Gestora"
+        assert_select entry, "time[datetime]", count: 1
+      end
+    end
     assert_equal [ false, true ], broker.broker_access_events.order(:id).pluck(:active)
 
     broker_session.get root_path
