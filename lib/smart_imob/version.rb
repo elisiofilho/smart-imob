@@ -1,3 +1,4 @@
 module SmartImob
-  VERSION = "0.0.0"
+  Version = "0.0.0"
+  VERSION = Version
 end
