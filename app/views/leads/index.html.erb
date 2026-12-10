@@ -1,6 +1,6 @@
 <% content_for :title, "Carteira de leads · Smart Imob" %>
-<h1><%= current_user.manager? ? "Carteira da equipe" : "Minha carteira" %></h1>
-<p><%= link_to "Registrar lead", new_lead_path, class: "action-link" %></p>
+<h1><%= current_user.manager? ? "Carteira do time" : current_user.admin? || current_user.supervisor? ? "Carteira de leads" : "Minha carteira" %></h1>
+<% unless current_user.manager? %><p><%= link_to "Registrar lead", new_lead_path, class: "action-link" %></p><% end %>
 
 <div class="lead-filters" aria-label="Filtros da carteira" role="group">
   <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados", "awaiting_contact" => "De dias anteriores sem contato", "assigned" => "Atribuídos", "assigned_pending" => "Atribuídos sem contato", "follow_ups" => "Todos os retornos" }.each do |queue, label| %>

@@ -3,10 +3,13 @@ class ShiftsController < ApplicationController
 
   def index
     shifts = Shift.includes(:broker)
-    if current_user.broker?
+    if current_user.broker? || current_user.sdr?
       shifts = shifts.where(broker: current_user)
       @open_shift = shifts.open.first
       @current_service = @open_shift&.service_sessions&.open&.first
+    elsif current_user.manager?
+      team_user_ids = User.where(team_id: current_user.managed_team&.id || -1).where(role: %i[ broker sdr ]).select(:id)
+      shifts = shifts.where(broker_id: team_user_ids)
     end
     @recent_shifts = shifts.order(started_at: :desc).limit(30)
   end

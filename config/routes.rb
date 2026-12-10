@@ -11,16 +11,24 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "dashboard#show"
+  get "profile-photo", to: "profile_photos#show", as: :profile_photo
   resources :shifts, only: %i[ index create ] do
     patch :finish, on: :member
   end
   resource :session, only: %i[ new create destroy ]
-  resources :brokers, only: %i[ index create ] do
+  resources :brokers, path: "users", only: %i[ index new show create edit update ] do
+    resource :report, only: :show, controller: "broker_reports" do
+      get :download
+      get :pdf
+    end
     member do
       patch :deactivate
       patch :reactivate
     end
   end
+  get "/brokers", to: redirect("/users"), as: :legacy_brokers
+  resources :teams, only: %i[ index create ]
+  get "broker-reports", to: "broker_reports#index", as: :broker_reports
   resources :developments, except: :destroy do
     resources :photos, controller: "development_photos", only: %i[ show destroy ]
   end
@@ -37,6 +45,7 @@ Rails.application.routes.draw do
 
     member do
       patch :assign
+      patch :handoff
       patch :link_development
       post :first_contact
       patch :change_stage

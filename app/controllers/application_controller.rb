@@ -16,10 +16,22 @@ class ApplicationController < ActionController::Base
   end
 
   def require_broker
-    head :forbidden unless current_user.broker?
+    head :forbidden unless current_user.broker? || current_user.sdr?
   end
 
   def require_manager
-    head :forbidden unless current_user.manager?
+    head :forbidden unless current_user.admin? || current_user.supervisor? || current_user.manager?
+  end
+
+  def require_supervisor
+    head :forbidden unless current_user.admin? || current_user.supervisor?
+  end
+
+  def require_admin
+    head :forbidden unless current_user.admin?
+  end
+
+  def require_lead_operator
+    head :forbidden unless current_user.admin? || current_user.supervisor? || current_user.broker? || current_user.sdr?
   end
 end

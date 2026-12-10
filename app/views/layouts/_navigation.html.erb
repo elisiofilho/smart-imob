@@ -8,17 +8,33 @@
 
     <ul class="site-nav-links">
       <li><%= section_link_to "Painel", root_path, "dashboard" %></li>
-      <li><%= section_link_to "Carteira de leads", leads_path, %w[leads service_sessions] %></li>
+      <li><%= section_link_to "Leads", leads_path, %w[leads service_sessions] %></li>
+      <% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
+        <li><%= section_link_to "Relatórios", broker_reports_path, "broker_reports" %></li>
+      <% end %>
       <li><%= section_link_to "Empreendimentos", developments_path, "developments" %></li>
       <li><%= section_link_to "Wiki", wiki_articles_path, "wiki_articles" %></li>
-      <% if current_user.broker? %>
+      <% if current_user.broker? || current_user.sdr? || current_user.manager? || current_user.supervisor? || current_user.admin? %>
         <li><%= section_link_to "Plantões", shifts_path, "shifts" %></li>
       <% end %>
-      <% if current_user.manager? %>
-        <li><%= section_link_to "Corretores", brokers_path, "brokers" %></li>
+      <% if current_user.admin? %>
+        <li><%= section_link_to "Usuários", brokers_path, "brokers" %></li>
+      <% end %>
+      <% if current_user.admin? || current_user.supervisor? %>
+        <li><%= section_link_to "Times", teams_path, "teams" %></li>
       <% end %>
     </ul>
 
-    <%= button_to "Sair", session_path, method: :delete, class: "secondary" %>
+    <div class="account-actions">
+      <span class="account-name" title="<%= current_user.name %>"><%= current_user.name %></span>
+      <div class="account-avatar" role="img" aria-label="Foto de <%= current_user.name %>">
+        <% if current_user.profile_photo.attached? %>
+          <%= image_tag profile_photo_path, alt: "" %>
+        <% else %>
+          <span aria-hidden="true"><%= current_user.name.split.map { |part| part[0] }.first(2).join.upcase %></span>
+        <% end %>
+      </div>
+      <%= button_to "Sair", session_path, method: :delete, class: "secondary" %>
+    </div>
   </nav>
 </header>

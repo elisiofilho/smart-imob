@@ -1,7 +1,7 @@
 <% content_for :title, "Empreendimentos · Smart Imob" %>
 <div class="resource-heading">
   <h1>Empreendimentos</h1>
-  <% if current_user.manager? %>
+  <% if current_user.admin? || current_user.supervisor? %>
     <%= link_to "Novo empreendimento", new_development_path, class: "action-link" %>
   <% end %>
 </div>

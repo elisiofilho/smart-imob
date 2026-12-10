@@ -4,8 +4,8 @@ class WikiEditorTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = User.create!(name: "Gestor", email: "manager@example.test", role: :manager, password: PASSWORD)
-    @broker = User.create!(name: "Corretor", email: "broker@example.test", password: PASSWORD)
+    @manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :supervisor, password: PASSWORD)
+    @broker = create_test_user!(name: "Corretor", email: "broker@example.test", password: PASSWORD)
   end
 
   test "formatted content and uploaded images remain searchable and require sign-in" do

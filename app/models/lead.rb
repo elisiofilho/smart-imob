@@ -23,6 +23,7 @@ class Lead < ApplicationRecord
   }.freeze
 
   belongs_to :assignee, class_name: "User", optional: true
+  belongs_to :team, optional: true
   belongs_to :development, optional: true
   has_many :lead_events
   has_many :service_sessions
@@ -35,7 +36,15 @@ class Lead < ApplicationRecord
   validate :received_at_not_in_future
   validate :broker_as_assignee
 
-  scope :visible_to, ->(user) { user.manager? ? all : where(assignee: user) }
+  scope :visible_to, ->(user) {
+    if user.admin? || user.supervisor?
+      all
+    elsif user.manager?
+      where(team_id: user.managed_team&.id || -1)
+    else
+      where(assignee: user)
+    end
+  }
   scope :open_opportunities, -> { where.not(stage: %w[ won lost ]) }
 
   scope :follow_ups_due, -> { open_opportunities.where(next_action_on: ..Date.current) }
@@ -47,21 +56,34 @@ class Lead < ApplicationRecord
 
   def register!(actor)
     transaction do
-      self.assignee = actor if actor.broker?
+      self.assignee = actor if actor.broker? || actor.sdr?
+      self.team ||= assignee&.team
       save!
       record_event!("registered", actor, occurred_at: received_at)
     end
   end
 
   def assign!(actor, broker)
-    raise ActiveRecord::RecordNotFound unless actor.manager?
+    raise ActiveRecord::RecordNotFound unless actor.admin? || actor.supervisor? || (actor.manager? && actor.managed_team&.id == team_id)
+    raise ActiveRecord::RecordNotFound if broker && (!(broker.broker? || broker.sdr?) || !broker.active?)
+    raise ActiveRecord::RecordNotFound if actor.manager? && broker && broker.team_id != actor.managed_team&.id
 
     with_lock do
       return if assignee_id == broker&.id
 
       service_sessions.open.first&.finish!(outcome: ServiceSession::REASSIGNED)
-      update!(assignee: broker)
+      update!(assignee: broker, team: broker&.team || team)
       record_event!("assigned", actor)
+    end
+  end
+
+  def handoff_to_broker!(actor, broker)
+    with_lock do
+      raise ActiveRecord::RecordNotFound unless actor.sdr? && actor.id == assignee_id && broker&.broker? && broker.active? && broker.team_id == team_id
+
+      service_sessions.open.first&.finish!(outcome: ServiceSession::REASSIGNED)
+      update!(assignee: broker)
+      record_event!("sdr_handoff", actor, details: { broker: broker.name })
     end
   end
 
@@ -87,6 +109,7 @@ class Lead < ApplicationRecord
   def change_stage!(actor, new_stage, occurred_at)
     move_as(actor) do
       return if stage == new_stage
+      invalid_movement!("O SDR deve transferir o lead ao corretor antes de registrar uma venda fechada.") if actor.sdr? && new_stage == "won"
 
       validate_event_time!(occurred_at)
       last_change = lead_events.where(kind: "stage_changed").maximum(:occurred_at)
@@ -124,7 +147,7 @@ class Lead < ApplicationRecord
 
   def move_as(actor)
     with_lock do
-      raise ActiveRecord::RecordNotFound unless actor.manager? || actor.id == assignee_id
+      raise ActiveRecord::RecordNotFound unless actor.admin? || actor.supervisor? || actor.id == assignee_id
 
       yield
     end
@@ -154,6 +177,7 @@ class Lead < ApplicationRecord
   end
 
   def broker_as_assignee
-    errors.add(:assignee, "deve ser um corretor") if assignee && !assignee.broker?
+    errors.add(:assignee, "deve ser corretor ou SDR") if assignee && !(assignee.broker? || assignee.sdr?)
+    errors.add(:team, "deve corresponder ao time do responsável") if assignee && team_id != assignee.team_id
   end
 end

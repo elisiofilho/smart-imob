@@ -43,12 +43,14 @@
     </p>
   </header>
 
+  <% if current_user.admin? || current_user.supervisor? || current_user.id == @lead.assignee_id %>
   <div class="lead-forms">
     <section class="panel">
       <h2>Etapa comercial</h2>
       <%= form_with url: change_stage_lead_path(@lead), method: :patch do |form| %>
         <%= form.label :stage, "Etapa" %>
-        <%= form.select :stage, Lead::STAGES.invert.to_a, selected: @lead.stage %>
+        <% stages = current_user.sdr? ? Lead::STAGES.except("won") : Lead::STAGES %>
+        <%= form.select :stage, stages.invert.to_a, selected: @lead.stage %>
         <details class="lead-time">
           <summary>Informar outro horário</summary>
           <%= form.label :occurred_at, "Horário da mudança em Maceió", for: "stage_at" %>
@@ -88,19 +90,30 @@
       <% end %>
     </section>
 
-    <% if current_user.manager? %>
+    <% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
       <section class="panel">
         <h2>Responsável</h2>
         <%= form_with url: assign_lead_path(@lead), method: :patch do |form| %>
-          <%= form.label :assignee_id, "Corretor" %>
+          <%= form.label :assignee_id, "Responsável" %>
           <%= form.collection_select :assignee_id, @brokers, :id, :name, { include_blank: "Sem responsável", selected: @lead.assignee_id } %>
           <%= form.submit "Salvar responsável" %>
         <% end %>
       </section>
     <% end %>
+    <% if current_user.sdr? && current_user.id == @lead.assignee_id %>
+      <section class="panel">
+        <h2>Transferir lead preparado</h2>
+        <%= form_with url: handoff_lead_path(@lead), method: :patch do |form| %>
+          <%= form.label :assignee_id, "Corretor do time" %>
+          <%= form.collection_select :assignee_id, User.broker.where(active: true, team: current_user.team).order(:name), :id, :name, { include_blank: "Selecione o corretor" }, required: true %>
+          <%= form.submit "Transferir para corretor" %>
+        <% end %>
+      </section>
+    <% end %>
   </div>
+  <% end %>
 
-  <% if @developments.any? %>
+  <% if @developments.any? && (current_user.admin? || current_user.supervisor? || current_user.id == @lead.assignee_id) %>
     <details class="panel lead-time">
       <summary>Vincular empreendimento do catálogo</summary>
       <%= form_with model: @lead, url: link_development_lead_path(@lead), method: :patch do |form| %>
@@ -111,7 +124,9 @@
     </details>
   <% end %>
 
-  <%= render "service_sessions" %>
+  <% if current_user.admin? || current_user.supervisor? || current_user.broker? || current_user.sdr? %>
+    <%= render "service_sessions" %>
+  <% end %>
 
   <section class="panel">
     <h2>Histórico comercial</h2>
@@ -120,13 +135,7 @@
         <li>
           <div>
             <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
-            <% if event.kind == "stage_changed" %>
-              <span><%= Lead::STAGES.fetch(event.details.fetch("from")) %> → <%= Lead::STAGES.fetch(event.details.fetch("to")) %></span>
-            <% elsif event.kind == "development_linked" %>
-              <span><%= event.details["previous"] || "Sem vínculo" %> → <%= event.details["development"] || "Sem vínculo" %></span>
-            <% elsif event.details["action"] %>
-              <span><%= Lead::ACTIONS.fetch(event.details.fetch("action")) %> · <%= l(Date.iso8601(event.details.fetch("due_on")), format: :calendar) %></span>
-            <% end %>
+            <% if (details = lead_event_details(event)) %><span><%= details %></span><% end %>
             <span>Autor: <%= event.actor.name %> · Responsável: <%= event.assignee&.name || "Sem responsável" %></span>
           </div>
           <div class="lead-event-time">

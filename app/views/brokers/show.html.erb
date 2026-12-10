@@ -1,0 +1,48 @@
+<% content_for :title, "#{@broker.name} · Corretores · Smart Imob" %>
+<p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
+
+<div class="resource-heading">
+  <div class="broker-report-title">
+    <h1><%= @broker.name %></h1>
+    <span class="resource-tag"><%= @broker.active? ? "Conta ativa" : "Conta inativa" %></span>
+  </div>
+  <div class="broker-profile-actions">
+    <% if @broker.active? %>
+      <%= button_to "Desativar acesso", deactivate_broker_path(@broker), method: :patch,
+            class: "secondary", form: { data: { turbo_confirm: "Desativar o acesso de #{@broker.name}?" } } %>
+    <% else %>
+      <%= button_to "Reativar acesso", reactivate_broker_path(@broker), method: :patch %>
+    <% end %>
+    <%= link_to "Editar cadastro", edit_broker_path(@broker), class: "action-link" %>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Dados do corretor</h2>
+  <dl class="resource-facts">
+    <div><dt>E-mail</dt><dd><%= @broker.email %></dd></div>
+    <div><dt>Telefone/WhatsApp</dt><dd><%= @broker.whatsapp_phone.presence || "Não informado" %></dd></div>
+    <div><dt>CRECI</dt><dd><%= [ @broker.creci_number, @broker.creci_state ].compact_blank.join(" / ").presence || "Não informado" %></dd></div>
+    <div><dt>Data de início</dt><dd><%= @broker.started_on ? l(@broker.started_on, format: :calendar) : "Não informada" %></dd></div>
+    <div><dt>Cadastrado em</dt><dd><%= l(@broker.created_at, format: :operational) %></dd></div>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Histórico de acesso</h2>
+  <% if @access_events.any? %>
+    <ol class="lead-history broker-access-history" role="list">
+      <% @access_events.each do |event| %>
+        <li>
+          <div>
+            <strong><%= event.active? ? "Acesso reativado" : "Acesso desativado" %></strong>
+            <span>Por <%= event.actor.name %></span>
+          </div>
+          <time datetime="<%= event.created_at.iso8601 %>"><%= l(event.created_at, format: :operational) %></time>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p>Nenhuma alteração de acesso registrada para este corretor.</p>
+  <% end %>
+</section>

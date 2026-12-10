@@ -2,7 +2,7 @@ class WikiUploadsController < ApplicationController
   MAX_BYTES = 10.megabytes
   FILE_TYPES = %w[ image/jpeg image/png image/gif image/webp application/pdf ].freeze
 
-  before_action :require_manager, only: :create
+  before_action :require_supervisor, only: :create
 
   def create
     upload = params[:file]
@@ -35,7 +35,7 @@ class WikiUploadsController < ApplicationController
   private
 
   def can_read?(blob)
-    return true if current_user.manager? && blob.metadata["wiki_uploader_id"] == current_user.id
+    return true if (current_user.admin? || current_user.supervisor?) && blob.metadata["wiki_uploader_id"] == current_user.id
 
     articles = ActionText::RichText.where(record_type: "WikiArticle", name: "content")
     blob.attachments.where(record_type: "ActionText::RichText", record_id: articles.select(:id), name: "embeds").exists?

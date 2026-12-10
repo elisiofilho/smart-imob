@@ -1,11 +1,6 @@
-<% content_for :title, "Dashboard comercial · Smart Imob" %>
+<% content_for :title, "Desempenho comercial · Smart Imob" %>
 <div class="commercial-dashboard">
-  <h1>Dashboard comercial</h1>
-  <p class="dashboard-shortcuts">
-    <%= link_to "Registrar lead", new_lead_path %>
-    <% if current_user.broker? %> · <%= link_to "Plantões", shifts_path %><% end %>
-    <span>Perfil <strong><%= current_user.manager? ? "Gestor" : "Corretor" %></strong></span>
-  </p>
+  <h1>Desempenho comercial</h1>
 
   <%= render "worklist" %>
 

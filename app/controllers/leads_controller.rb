@@ -1,5 +1,7 @@
 class LeadsController < ApplicationController
   before_action :require_manager, only: :assign
+  before_action :require_broker, only: :handoff
+  before_action :require_lead_operator, only: %i[ new create ]
   before_action :load_lead, except: %i[ index new create ]
   before_action :load_brokers, only: %i[ new create show ]
   before_action :load_developments, only: %i[ new create show ]
@@ -39,7 +41,7 @@ class LeadsController < ApplicationController
   def show
     @service_sessions = @lead.service_sessions.includes(shift: :broker).order(started_at: :desc).to_a
     @open_service = @service_sessions.find { |service| !service.ended_at? }
-    @open_shift = Shift.open.find_by(broker: current_user) if current_user.broker?
+    @open_shift = Shift.open.find_by(broker: current_user) if current_user.broker? || current_user.sdr?
     @events = @lead.lead_events.includes(:actor, :assignee).order(occurred_at: :desc, id: :desc).to_a
     @first_contact = @events.find { |event| event.kind == "first_contact" }
     @follow_up_event = @events.select { |event| event.kind == "follow_up_scheduled" }.max_by(&:id)
@@ -50,9 +52,15 @@ class LeadsController < ApplicationController
   end
 
   def create
-    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :received_at, :assignee_id ])
-    @lead = Lead.new(details.except(:received_at, :assignee_id, :development_id))
-    @lead.assignee = selected_broker(details[:assignee_id]) if current_user.manager?
+    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :received_at, :assignee_id, :team_id ])
+    @lead = Lead.new(details.except(:received_at, :assignee_id, :team_id, :development_id))
+    if current_user.admin? || current_user.supervisor?
+      @lead.team = Team.find_by(id: details[:team_id]) if details[:team_id].present?
+      @lead.assignee = selected_broker(details[:assignee_id], team: @lead.team) if details[:assignee_id].present?
+      @lead.team = @lead.assignee.team if @lead.assignee
+    else
+      @lead.team = current_user.team
+    end
     @lead.development = find_development(details[:development_id])
     @lead.received_at = local_time(details[:received_at])
     @lead.register!(current_user)
@@ -66,8 +74,14 @@ class LeadsController < ApplicationController
   end
 
   def assign
-    @lead.assign!(current_user, selected_broker(params[:assignee_id]))
+    selected = selected_broker(params[:assignee_id], team: current_user.manager? ? current_user.managed_team : nil)
+    @lead.assign!(current_user, selected)
     redirect_to @lead, notice: "Responsável atualizado.", status: :see_other
+  end
+
+  def handoff
+    @lead.handoff_to_broker!(current_user, selected_broker(params[:assignee_id], role: :broker, team: current_user.team))
+    redirect_to @lead, notice: "Lead transferido para o corretor.", status: :see_other
   end
 
   def link_development
@@ -112,11 +126,17 @@ class LeadsController < ApplicationController
   end
 
   def load_brokers
-    @brokers = User.broker.where(active: true).order(:name) if current_user.manager?
+    if current_user.admin? || current_user.supervisor? || current_user.manager?
+      @brokers = User.where(role: %i[ broker sdr ], active: true).order(:name)
+      @teams = Team.order(:name) if current_user.admin? || current_user.supervisor?
+      @brokers = @brokers.where(team: current_user.managed_team) if current_user.manager?
+    end
   end
 
-  def selected_broker(id)
-    User.broker.where(active: true).find(id) if id.present?
+  def selected_broker(id, role: nil, team: nil)
+    users = User.where(role: role || %i[ broker sdr ], active: true)
+    users = users.where(team: team) if team
+    users.find(id) if id.present?
   end
 
   def local_time(value)

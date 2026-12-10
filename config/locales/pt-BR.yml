@@ -27,6 +27,10 @@ pt-BR:
         email: E-mail
         name: Nome
         password: Senha
+        whatsapp_phone: Telefone/WhatsApp
+        creci_number: CRECI
+        creci_state: Estado do CRECI
+        started_on: Data de início na imobiliária
     errors:
       models:
         user:

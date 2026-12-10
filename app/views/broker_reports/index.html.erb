@@ -1,0 +1,25 @@
+<% content_for :title, "Relatórios de performance · Smart Imob" %>
+<h1>Relatórios de performance</h1>
+
+<section class="panel">
+  <h2>Corretores</h2>
+  <% if @brokers.any? %>
+    <div class="broker-table">
+      <table>
+        <thead><tr><th scope="col">Corretor</th><th scope="col">E-mail</th><th scope="col">Conta</th><th scope="col">Relatório</th></tr></thead>
+        <tbody>
+          <% @brokers.each do |broker| %>
+            <tr>
+              <td><%= broker.name %></td>
+              <td><%= broker.email %></td>
+              <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
+              <td><%= link_to "Ver relatório", broker_report_path(broker) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p>Nenhum corretor cadastrado.</p>
+  <% end %>
+</section>

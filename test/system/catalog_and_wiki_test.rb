@@ -5,8 +5,8 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
 
   test "manager publishes materials and the broker finds them and links a development" do
     password = "senha ficticia para teste"
-    manager = User.create!(name: "Gestor", email: "manager@example.test", role: :manager, password: password)
-    broker = User.create!(name: "Corretor", email: "broker@example.test", password: password)
+    manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :supervisor, password: password)
+    broker = create_test_user!(name: "Corretor", email: "broker@example.test", password: password)
 
     sign_in(manager, password)
     click_on "Empreendimentos"
@@ -78,7 +78,7 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     end
     assert_no_selector "dialog[open]"
 
-    click_on "Carteira de leads"
+    click_on "Leads"
     click_on "Registrar lead"
     fill_in "Nome", with: "Pessoa Fictícia"
     fill_in "Telefone", with: "82999999999"
@@ -99,6 +99,6 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     click_on "Ocultar senha"
     assert_selector "input#password[type='password']"
     click_on "Entrar"
-    assert_selector "h1", text: "Dashboard comercial"
+    assert_selector "h1", text: "Desempenho comercial"
   end
 end

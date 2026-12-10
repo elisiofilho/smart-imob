@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,8 +106,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "development_id"
+    t.bigint "team_id"
     t.index ["assignee_id"], name: "index_leads_on_assignee_id"
     t.index ["development_id"], name: "index_leads_on_development_id"
+    t.index ["team_id"], name: "index_leads_on_team_id"
     t.check_constraint "(next_action IS NULL) = (next_action_on IS NULL)", name: "leads_complete_next_action"
   end
 
@@ -138,6 +140,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
     t.index ["broker_id"], name: "index_shifts_on_open_broker", unique: true, where: "(ended_at IS NULL)"
   end
 
+  create_table "teams", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "manager_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["manager_id"], name: "index_teams_on_manager_id", unique: true, where: "(manager_id IS NOT NULL)"
+    t.index ["name"], name: "index_teams_on_name", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -147,8 +158,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "session_version", default: 0, null: false
+    t.string "whatsapp_phone"
+    t.string "creci_number"
+    t.string "creci_state"
+    t.date "started_on"
+    t.bigint "team_id"
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['manager'::character varying, 'broker'::character varying]::text[])", name: "users_valid_role"
+    t.index ["team_id"], name: "index_users_on_team_id"
+    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying, 'supervisor'::character varying, 'manager'::character varying, 'broker'::character varying, 'sdr'::character varying]::text[])", name: "users_valid_role"
   end
 
   create_table "wiki_articles", force: :cascade do |t|
@@ -167,8 +184,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_235900) do
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"
   add_foreign_key "leads", "developments"
+  add_foreign_key "leads", "teams"
   add_foreign_key "leads", "users", column: "assignee_id"
   add_foreign_key "service_sessions", "leads"
   add_foreign_key "service_sessions", "shifts"
   add_foreign_key "shifts", "users", column: "broker_id"
+  add_foreign_key "teams", "users", column: "manager_id"
+  add_foreign_key "users", "teams"
 end

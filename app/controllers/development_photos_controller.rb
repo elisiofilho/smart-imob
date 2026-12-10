@@ -1,5 +1,5 @@
 class DevelopmentPhotosController < ApplicationController
-  before_action :require_manager, only: :destroy
+  before_action :require_supervisor, only: :destroy
 
   def show
     blob = development.photos_attachments.find(params[:id]).blob
