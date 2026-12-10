@@ -34,6 +34,10 @@ Em **Carteira de leads**, o corretor vê suas oportunidades e pode registrar um 
 
 Na ficha, registre o primeiro contato, atualize a etapa e agende ou conclua a próxima ação. A carteira tem filtros de retornos de hoje e atrasados. O histórico mostra autor, responsável, horário da movimentação e horário de lançamento.
 
+## Relatórios por corretor
+
+Em **Corretores**, o gestor pode abrir **Ver relatório** para qualquer corretor, inclusive com a conta desativada. Selecione as datas para consultar as movimentações, os leads que chegaram a cada etapa e baixar o histórico em CSV. O relatório usa o horário da movimentação em Maceió e o responsável registrado em cada evento, preservando o histórico após reatribuições.
+
 ## Plantões, atendimentos e painel
 
 No perfil de corretor, abra **Plantões** e escolha **In loco** ou **Remoto**. Com um plantão aberto, inicie um atendimento a partir de um lead da sua carteira. Pause, retome e encerre a sessão escolhendo um desfecho. Antes de encerrar o plantão, conclua o atendimento em aberto. O primeiro contato continua sendo registrado na ficha do lead.

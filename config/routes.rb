@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   end
   resource :session, only: %i[ new create destroy ]
   resources :brokers, only: %i[ index create ] do
+    resource :report, only: :show, controller: "broker_reports" do
+      get :download
+    end
     member do
       patch :deactivate
       patch :reactivate

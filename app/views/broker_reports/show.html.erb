@@ -1,0 +1,75 @@
+<% content_for :title, "Relatório · #{@broker.name} · Smart Imob" %>
+<p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
+<div class="resource-heading">
+  <h1>Relatório de <%= @broker.name %></h1>
+  <%= link_to "Baixar CSV", download_broker_report_path(@broker, **@filters), class: "action-link", data: { turbo: false } %>
+</div>
+
+<section class="panel">
+  <%= form_with url: broker_report_path(@broker), method: :get, class: "broker-report-filters" do |form| %>
+    <div>
+      <%= form.label :start_on, "Data inicial" %>
+      <%= form.date_field :start_on, value: @start_on.iso8601, required: true %>
+    </div>
+    <div>
+      <%= form.label :end_on, "Data final" %>
+      <%= form.date_field :end_on, value: @end_on.iso8601, required: true %>
+    </div>
+    <%= form.submit "Filtrar" %>
+  <% end %>
+  <p class="field-hint">O período considera o horário da movimentação em Maceió e o responsável registrado no momento do evento.</p>
+</section>
+
+<section class="panel">
+  <h2>Movimentações por tipo</h2>
+  <dl class="resource-facts">
+    <% LeadEvent::LABELS.each do |kind, label| %>
+      <div><dt><%= label %></dt><dd><%= @summary.fetch(kind, 0) %></dd></div>
+    <% end %>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Leads que chegaram a cada etapa</h2>
+  <dl class="resource-facts">
+    <% Lead::STAGES.each do |stage, label| %>
+      <div><dt><%= label %></dt><dd><%= @stages.fetch(stage, 0) %></dd></div>
+    <% end %>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Histórico de movimentações</h2>
+  <% if @movements.any? %>
+    <ul class="lead-history" role="list">
+      <% @movements.each do |event| %>
+        <li>
+          <div>
+            <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
+            <span><%= link_to event.lead.name, lead_path(event.lead) %></span>
+            <% if (details = lead_event_details(event)) %><span><%= details %></span><% end %>
+            <span>Autor <%= event.actor.name %></span>
+          </div>
+          <div class="lead-event-time">
+            <time datetime="<%= event.occurred_at.iso8601 %>"><%= l(event.occurred_at, format: :operational) %></time>
+            <% if l(event.created_at, format: :operational) != l(event.occurred_at, format: :operational) %>
+              <span>Lançado em <%= l(event.created_at, format: :operational) %></span>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+    <% if @page > 1 || @has_next_page %>
+      <nav class="broker-report-pages" aria-label="Páginas do histórico">
+        <% if @page > 1 %>
+          <%= link_to "Página anterior", broker_report_path(@broker, **@filters, page: @page - 1) %>
+        <% end %>
+        <% if @has_next_page %>
+          <%= link_to "Próxima página", broker_report_path(@broker, **@filters, page: @page + 1) %>
+        <% end %>
+      </nav>
+    <% end %>
+  <% else %>
+    <p>Nenhuma movimentação no período.</p>
+  <% end %>
+</section>

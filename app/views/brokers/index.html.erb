@@ -31,7 +31,10 @@
         <tbody>
           <% @brokers.each do |broker| %>
             <tr>
-              <td><%= broker.name %></td>
+              <td>
+                <%= broker.name %>
+                <div><%= link_to "Ver relatório", broker_report_path(broker), aria: { label: "Ver relatório de #{broker.name}" } %></div>
+              </td>
               <td><%= broker.email %></td>
               <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
               <td>

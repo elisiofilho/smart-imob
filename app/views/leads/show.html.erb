@@ -120,13 +120,7 @@
         <li>
           <div>
             <strong><%= LeadEvent::LABELS.fetch(event.kind) %></strong>
-            <% if event.kind == "stage_changed" %>
-              <span><%= Lead::STAGES.fetch(event.details.fetch("from")) %> → <%= Lead::STAGES.fetch(event.details.fetch("to")) %></span>
-            <% elsif event.kind == "development_linked" %>
-              <span><%= event.details["previous"] || "Sem vínculo" %> → <%= event.details["development"] || "Sem vínculo" %></span>
-            <% elsif event.details["action"] %>
-              <span><%= Lead::ACTIONS.fetch(event.details.fetch("action")) %> · <%= l(Date.iso8601(event.details.fetch("due_on")), format: :calendar) %></span>
-            <% end %>
+            <% if (details = lead_event_details(event)) %><span><%= details %></span><% end %>
             <span>Autor: <%= event.actor.name %> · Responsável: <%= event.assignee&.name || "Sem responsável" %></span>
           </div>
           <div class="lead-event-time">

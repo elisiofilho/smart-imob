@@ -511,3 +511,11 @@ a.dashboard-card:hover span { text-decoration: underline; }
   height: 100%;
   object-fit: contain;
 }
+
+.broker-report-filters,
+.broker-report-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+}
