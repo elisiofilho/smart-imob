@@ -4,7 +4,7 @@ class WikiEditorTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :manager, password: PASSWORD)
+    @manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :supervisor, password: PASSWORD)
     @broker = create_test_user!(name: "Corretor", email: "broker@example.test", password: PASSWORD)
   end
 

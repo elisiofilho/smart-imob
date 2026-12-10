@@ -12,8 +12,8 @@ class BrokerReportsTest < ActionDispatch::IntegrationTest
     travel_to(day.end_of_day - 1.minute) do
       lead = Lead.new(name: "=Lead teste", phone: "00000000000", assignee: broker, received_at: day.beginning_of_day)
       lead.register!(manager)
-      lead.record_first_contact!(manager, day.end_of_day - 2.minutes)
-      lead.change_stage!(manager, "conversation", Time.current)
+      lead.record_first_contact!(broker, day.end_of_day - 2.minutes)
+      lead.change_stage!(broker, "conversation", Time.current)
       lead.assign!(manager, another)
     end
     travel_to((day + 1).beginning_of_day) do

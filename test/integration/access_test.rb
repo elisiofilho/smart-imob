@@ -4,7 +4,8 @@ class AccessTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = create_test_user!(name: "Pessoa Gestora", email: "gestor@example.test", role: :manager, password: PASSWORD)
+    @team = Team.create!(name: "Maison")
+    @manager = create_test_user!(name: "Pessoa Gestora", email: "gestor@example.test", role: :admin, password: PASSWORD)
   end
 
   test "manager registers a broker and the broker can sign in but cannot manage accounts" do
@@ -15,7 +16,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
     assert_difference "User.broker.count", 1 do
       post brokers_path, params: { user: { name: "Pessoa Corretora", email: "CORRETOR@example.test",
-                                             password: PASSWORD, role: "broker", team_id: @manager.team_id,
+                                             password: PASSWORD, role: "broker", team_id: @team.id,
                                              active: false } }
       assert_redirected_to brokers_path
     end

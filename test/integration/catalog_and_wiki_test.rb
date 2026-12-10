@@ -4,7 +4,7 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = create_test_user!(name: "Gestor", email: "gestor@example.test", role: :manager, password: PASSWORD)
+    @manager = create_test_user!(name: "Gestor", email: "gestor@example.test", role: :supervisor, password: PASSWORD)
     @broker = create_test_user!(name: "Corretor", email: "corretor@example.test", password: PASSWORD)
     @other = create_test_user!(name: "Outra pessoa", email: "outro@example.test", password: PASSWORD)
   end
