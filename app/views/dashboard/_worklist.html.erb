@@ -1,4 +1,4 @@
-<% if current_user.manager? %>
+<% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
   <section class="panel" aria-labelledby="presence-title">
     <div class="dashboard-list-heading">
       <h2 id="presence-title">Corretores em plantão agora</h2>
@@ -56,7 +56,7 @@
 
   <section class="panel">
     <div class="dashboard-list-heading">
-      <h2><%= current_user.manager? ? "Carteira da equipe" : "Minha carteira" %></h2>
+      <h2><%= current_user.manager? || current_user.admin? || current_user.supervisor? ? "Carteira da equipe" : "Minha carteira" %></h2>
       <strong><%= @assigned_count %></strong>
     </div>
     <p class="dashboard-worklist-metrics">
@@ -72,7 +72,7 @@
           <li>
             <%= link_to lead.name, lead %>
             <small>
-              <% if current_user.manager? %><%= lead.assignee.name %> · <% end %>
+              <% if current_user.manager? || current_user.admin? || current_user.supervisor? %><%= lead.assignee&.name || "Sem responsável" %> · <% end %>
               <%= Lead::STAGES.fetch(lead.stage) %>
             </small>
           </li>

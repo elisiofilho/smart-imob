@@ -2,6 +2,7 @@ class LeadEvent < ApplicationRecord
   LABELS = {
     "registered" => "Lead registrado",
     "assigned" => "Responsável alterado",
+    "sdr_handoff" => "Lead preparado e transferido ao corretor",
     "development_linked" => "Vínculo do empreendimento alterado",
     "first_contact" => "Primeiro contato",
     "stage_changed" => "Etapa alterada",

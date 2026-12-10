@@ -2,7 +2,7 @@
 <p><%= link_to "‹ Voltar aos empreendimentos", developments_path %></p>
 <div class="resource-heading">
   <h1><%= @development.name %></h1>
-  <% if current_user.manager? %>
+  <% if current_user.admin? || current_user.supervisor? %>
     <%= link_to "Editar empreendimento", edit_development_path(@development), class: "action-link" %>
   <% end %>
 </div>

@@ -1,6 +1,6 @@
 # Smart Imob
 
-Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui acesso de gestores e corretores, cadastro de corretores, carteira comercial, plantões, atendimentos, painel de atividade, catálogo de empreendimentos e wiki.
+Aplicação Rails para a operação comercial da imobiliária Maison. A aplicação inclui cinco perfis (administrador, supervisor, gerente, corretor e SDR), times, carteira comercial, plantões, atendimentos, painel de atividade, catálogo de empreendimentos e wiki.
 
 ## Desenvolvimento local
 
@@ -20,11 +20,11 @@ Os bancos locais são `smart_imob_development` e `smart_imob_test`. Para configu
 
 ## Primeiro gestor
 
-Forneça `SMART_IMOB_MANAGER_EMAIL` e `SMART_IMOB_MANAGER_PASSWORD` ao rodar `bin/rails db:seed`. A senha deve ter pelo menos 12 caracteres. `SMART_IMOB_MANAGER_NAME` é opcional. Passe as credenciais pelo ambiente, sem salvá-las no Git. Repetir o seed com o mesmo e-mail de gestor preserva a conta existente. Use o e-mail e a senha configurados para entrar e abra **Corretores** para cadastrar a equipe.
+Forneça `SMART_IMOB_MANAGER_EMAIL` e `SMART_IMOB_MANAGER_PASSWORD` ao rodar `bin/rails db:seed`. A senha deve ter pelo menos 12 caracteres. `SMART_IMOB_MANAGER_NAME` é opcional. Apesar do nome legado das variáveis, essa conta é criada com perfil **Administrador**. Passe as credenciais pelo ambiente, sem salvá-las no Git. Repetir o seed com o mesmo e-mail preserva a conta existente. Use o e-mail e a senha configurados para entrar e abra **Usuários** para configurar os perfis e times.
 
 Para provisionar também um corretor por seed, forneça `SMART_IMOB_BROKER_EMAIL` e `SMART_IMOB_BROKER_PASSWORD`. `SMART_IMOB_BROKER_NAME` é opcional. O seed preserva contas existentes com o mesmo e-mail e perfil.
 
-O corretor entra com o e-mail e a senha inicial definidos no cadastro. As rotas de listagem e cadastro exigem uma conta ativa de gestor. A rota `/up` verifica se a aplicação iniciou.
+O usuário entra com o e-mail e a senha inicial definidos no cadastro. Contas antigas de gestor são convertidas em administradores pela migração; os corretores e leads existentes são associados ao time inicial Maison. A rota `/up` verifica se a aplicação iniciou.
 
 Consulte o [handoff](Smart_Imob_Handoff.md) para o contexto e as próximas entregas.
 
@@ -36,7 +36,9 @@ Para permitir que a automação abra o PR de release, habilite **Settings → Ac
 
 ## Carteira comercial
 
-Em **Carteira de leads**, o corretor vê suas oportunidades e pode registrar um lead com nome, telefone, empreendimento opcional e horário de entrada em Maceió. O gestor vê a carteira da equipe e pode atribuir ou reatribuir oportunidades a corretores ativos.
+**Administrador** acessa e administra todos os dados, usuários e times. **Supervisor** acessa todas as carteiras e pode cadastrar e movimentar leads, empreendimentos, artigos e times, mas não usuários. **Gerente** acompanha a carteira, relatórios e plantões do seu time e pode atribuir leads a seus corretores e SDRs. **Corretor** trabalha apenas com seus próprios leads e movimentações. **SDR** trabalha com seus próprios leads, registra e prepara oportunidades e pode transferi-las a um corretor ativo do mesmo time; não pode fechar venda. Corretores, SDRs e gerentes precisam pertencer a um time.
+
+Em **Leads**, corretores e SDRs veem suas oportunidades e podem registrar leads com nome, telefone, empreendimento opcional e horário de entrada em Maceió. Os novos leads entram na carteira do usuário que os registrou. Administradores e supervisores podem atribuir no cadastro. O gerente só pode atribuir dentro do próprio time.
 
 Na ficha, registre o primeiro contato, atualize a etapa e agende ou conclua a próxima ação. A carteira tem filtros de retornos de hoje e atrasados. O histórico mostra autor, responsável, horário da movimentação e horário de lançamento.
 

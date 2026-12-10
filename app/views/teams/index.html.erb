@@ -1,0 +1,30 @@
+<% content_for :title, "Times · Smart Imob" %>
+<p><%= link_to "‹ Voltar ao painel", root_path %></p>
+<h1>Times</h1>
+
+<section class="panel">
+  <h2>Novo time</h2>
+  <%= render "shared/form_errors", record: @team %>
+  <%= form_with model: @team do |form| %>
+    <%= form.label :name, "Nome" %>
+    <%= form.text_field :name, required: true %>
+    <%= form.submit "Criar time" %>
+  <% end %>
+</section>
+
+<section class="panel">
+  <h2>Times cadastrados</h2>
+  <% if @teams.empty? %>
+    <p>Nenhum time cadastrado.</p>
+  <% else %>
+    <ul class="resource-list">
+      <% @teams.each do |team| %>
+        <li class="panel">
+          <h3><%= team.name %></h3>
+          <p>Gerente: <%= team.manager&.name || "Não definido" %></p>
+          <p>Corretores e SDRs: <%= team.users.count { |user| user.broker? || user.sdr? } %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

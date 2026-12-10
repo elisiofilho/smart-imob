@@ -23,10 +23,11 @@ class DashboardController < ApplicationController
     @counts = leads.group(:stage).count
     load_worklist(leads)
 
-    brokers = User.broker.order(:name)
-    brokers = brokers.where(id: current_user.id) if current_user.broker?
+    brokers = User.where(role: %i[ broker sdr ]).order(:name)
+    brokers = brokers.where(id: current_user.id) if current_user.broker? || current_user.sdr?
+    brokers = brokers.where(team_id: current_user.managed_team&.id || -1) if current_user.manager?
     load_activity(brokers, period)
-    load_presence(brokers, now) if current_user.manager?
+    load_presence(brokers, now) if current_user.admin? || current_user.supervisor? || current_user.manager?
   end
 
   private

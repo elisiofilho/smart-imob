@@ -1,6 +1,6 @@
-<% content_for :title, "Editar corretor · Smart Imob" %>
+<% content_for :title, "Editar usuário · Smart Imob" %>
 <p><%= link_to "Voltar aos corretores", brokers_path %></p>
-<h1>Editar corretor</h1>
+<h1>Editar usuário</h1>
 
 <section class="panel">
   <% if @broker.errors.any? %>
@@ -16,6 +16,10 @@
     <%= form.text_field :name, required: true %>
     <%= form.label :email, "E-mail" %>
     <%= form.email_field :email, required: true %>
+    <%= form.label :role, "Perfil" %>
+    <%= form.select :role, User::ROLES.map { |key, label| [ label, key ] }, {}, required: true %>
+    <%= form.label :team_id, "Time (gerente, corretor ou SDR)" %>
+    <%= form.collection_select :team_id, Team.order(:name), :id, :name, include_blank: "Sem time" %>
     <%= form.label :whatsapp_phone, "Telefone/WhatsApp (opcional)" %>
     <%= form.telephone_field :whatsapp_phone, autocomplete: "tel" %>
     <%= form.label :creci_number, "CRECI (opcional)" %>

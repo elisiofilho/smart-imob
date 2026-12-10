@@ -7,7 +7,7 @@
 <p><%= link_to "‹ Voltar à Wiki", wiki_articles_path %></p>
 <div class="resource-heading">
   <h1><%= @article.title %></h1>
-  <% if current_user.manager? %>
+  <% if current_user.admin? || current_user.supervisor? %>
     <%= link_to "Editar procedimento", edit_wiki_article_path(@article), class: "action-link" %>
   <% end %>
 </div>

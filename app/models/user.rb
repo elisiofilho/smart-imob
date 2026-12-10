@@ -2,6 +2,8 @@ class User < ApplicationRecord
   has_secure_password
   has_one_attached :profile_photo
   has_many :broker_access_events, foreign_key: :broker_id, inverse_of: :broker
+  belongs_to :team, optional: true
+  has_one :managed_team, class_name: "Team", foreign_key: :manager_id, inverse_of: :manager
 
   PROFILE_PHOTO_TYPES = %w[ image/jpeg image/png image/webp image/gif ].freeze
   BRAZILIAN_STATES = {
@@ -13,17 +15,28 @@ class User < ApplicationRecord
     "RR" => "Roraima", "SC" => "Santa Catarina", "SP" => "São Paulo", "SE" => "Sergipe", "TO" => "Tocantins"
   }.freeze
 
-  enum :role, { manager: "manager", broker: "broker" }, validate: true
+  ROLES = {
+    "admin" => "Administrador", "supervisor" => "Supervisor", "manager" => "Gerente",
+    "broker" => "Corretor", "sdr" => "SDR"
+  }.freeze
+
+  enum :role, ROLES.keys.index_with(&:itself), validate: true
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 12 }, allow_nil: true
   validates :creci_state, inclusion: { in: BRAZILIAN_STATES.keys }, allow_blank: true
+  validate :team_membership_matches_role
   validate :creci_number_and_state_are_paired
   validate :profile_photo_must_be_an_image
 
   private
+
+  def team_membership_matches_role
+    errors.add(:team, "é obrigatório para gerentes, corretores e SDRs") if (manager? || broker? || sdr?) && team_id.blank?
+    errors.add(:team, "só pode ser associado a gerentes, corretores e SDRs") if (admin? || supervisor?) && team_id.present?
+  end
 
   def creci_number_and_state_are_paired
     return if creci_number.blank? == creci_state.blank?
