@@ -1,0 +1,28 @@
+<% content_for :title, "Editar corretor · Smart Imob" %>
+<p><%= link_to "Voltar aos corretores", brokers_path %></p>
+<h1>Editar corretor</h1>
+
+<section class="panel">
+  <% if @broker.errors.any? %>
+    <ul class="alert" role="alert">
+      <% @broker.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: @broker do |form| %>
+    <%= form.label :name, "Nome" %>
+    <%= form.text_field :name, required: true %>
+    <%= form.label :email, "E-mail" %>
+    <%= form.email_field :email, required: true %>
+    <%= form.label :password, "Nova senha (opcional; mínimo de 12 caracteres)" %>
+    <%= form.password_field :password, minlength: 12, autocomplete: "new-password" %>
+    <p class="field-hint">Deixe em branco para manter a senha atual.</p>
+    <%= form.label :profile_photo, "Nova foto (opcional)" %>
+    <%= form.file_field :profile_photo, accept: User::PROFILE_PHOTO_TYPES.join(",") %>
+    <p class="field-hint">JPG, PNG, WebP ou GIF, até 5 MB. Sem novo arquivo, a foto atual será mantida.</p>
+    <%= form.submit "Salvar alterações" %>
+    <%= link_to "Cancelar", brokers_path %>
+  <% end %>
+</section>

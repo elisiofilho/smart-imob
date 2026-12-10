@@ -20,6 +20,27 @@ class BrokersController < ApplicationController
     render_invalid_broker
   end
 
+  def edit
+    @broker = User.broker.find(params[:id])
+  end
+
+  def update
+    @broker = User.broker.find(params[:id])
+    attributes = params.expect(user: [ :name, :email, :password, :profile_photo ]).to_h
+    password_changed = attributes["password"].present?
+    attributes.delete("password") unless password_changed
+    attributes["session_version"] = @broker.session_version + 1 if password_changed
+
+    if @broker.update(attributes)
+      redirect_to brokers_path, notice: "Cadastro do corretor atualizado.", status: :see_other
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  rescue ActiveRecord::RecordNotUnique
+    @broker.errors.add(:email, :taken)
+    render :edit, status: :unprocessable_entity
+  end
+
   def deactivate
     change_access(false, "Acesso do corretor desativado.")
   end

@@ -36,7 +36,7 @@ Na ficha, registre o primeiro contato, atualize a etapa e agende ou conclua a pr
 
 ## Relatórios por corretor
 
-Em **Corretores**, o gestor pode abrir **Ver relatório** para qualquer corretor, inclusive com a conta desativada. Selecione as datas para consultar as movimentações, os leads que chegaram a cada etapa e baixar o histórico em CSV. **Exportar PDF** gera um resumo gerencial com indicadores, conversão em vendas e gráficos de etapas e plantões do mesmo período. O relatório usa o horário da movimentação em Maceió e o responsável registrado em cada evento, preservando o histórico após reatribuições.
+Em **Corretores**, o gestor pode cadastrar e editar o nome, e-mail, senha e foto do corretor. Deixar a nova senha em branco preserva a senha atual; uma troca de senha encerra as sessões já abertas. Também pode abrir **Ver relatório** para qualquer corretor, inclusive com a conta desativada. Selecione as datas para consultar as movimentações, os leads que chegaram a cada etapa e baixar o histórico em CSV. **Exportar PDF** gera um resumo gerencial com indicadores, conversão em vendas e gráficos de etapas e plantões do mesmo período. O relatório usa o horário da movimentação em Maceió e o responsável registrado em cada evento, preservando o histórico após reatribuições.
 
 ## Plantões, atendimentos e painel
 
