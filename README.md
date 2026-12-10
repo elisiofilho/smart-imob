@@ -28,6 +28,12 @@ O corretor entra com o e-mail e a senha inicial definidos no cadastro. As rotas 
 
 Consulte o [handoff](Smart_Imob_Handoff.md) para o contexto e as próximas entregas.
 
+## Versões e releases
+
+As releases são preparadas somente após uma integração autorizada à `main`; commits e merges na `develop` não geram versões. O GitHub Actions executa Release Please ao receber alterações em `main` e abre um PR com a versão SemVer e o `CHANGELOG.md`. O incremento segue os commits Angular: `fix` gera patch, `feat` gera minor e `!` ou `BREAKING CHANGE:` gera major. Ao integrar o PR de release, o GitHub cria a tag `vX.Y.Z` e a release correspondente. Tipos como `docs`, `chore`, `ci`, `refactor`, `style`, `test` e `build` não aparecem no changelog.
+
+Para permitir que a automação abra o PR de release, habilite **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** no repositório. A versão inicial `0.0.0` é uma base de desenvolvimento; a primeira versão publicada será calculada dos commits convencionais que já estiverem na `main` quando você autorizar a primeira integração.
+
 ## Carteira comercial
 
 Em **Carteira de leads**, o corretor vê suas oportunidades e pode registrar um lead com nome, telefone, empreendimento opcional e horário de entrada em Maceió. O gestor vê a carteira da equipe e pode atribuir ou reatribuir oportunidades a corretores ativos.
