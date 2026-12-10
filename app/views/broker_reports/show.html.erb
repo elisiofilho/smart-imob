@@ -1,12 +1,12 @@
 <% content_for :title, "Relatório de performance · #{@broker.name} · Smart Imob" %>
 <p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
 <div class="resource-heading">
-  <div>
+  <div class="broker-report-title">
     <h1>Relatório de performance</h1>
-    <p><%= @broker.name %></p>
+    <span class="resource-tag"><%= @broker.name %></span>
   </div>
   <div class="broker-report-exports">
-    <%= link_to "Baixar CSV", download_broker_report_path(@broker, **@filters), data: { turbo: false } %>
+    <%= link_to "Baixar CSV", download_broker_report_path(@broker, **@filters), class: "action-link secondary", data: { turbo: false } %>
     <%= link_to "Exportar PDF", pdf_broker_report_path(@broker, **@filters), class: "action-link", data: { turbo: false } %>
   </div>
 </div>
@@ -23,7 +23,6 @@
     </div>
     <%= form.submit "Filtrar" %>
   <% end %>
-  <p class="field-hint">O período considera o horário da movimentação em Maceió e o responsável registrado no momento do evento.</p>
 </section>
 
 <section class="panel">
