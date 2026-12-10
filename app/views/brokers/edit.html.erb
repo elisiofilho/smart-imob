@@ -11,7 +11,7 @@
     </ul>
   <% end %>
 
-  <%= form_with model: @broker do |form| %>
+  <%= form_with model: @broker, url: broker_path(@broker), method: :patch do |form| %>
     <%= form.label :name, "Nome" %>
     <%= form.text_field :name, required: true %>
     <%= form.label :email, "E-mail" %>
