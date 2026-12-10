@@ -9,7 +9,7 @@ Cole o conteúdo na primeira sessão do Codex CLI aberta no diretório do Smart 
 - **Nome do produto** · Smart Imob. Nome da pasta e do repositório · `smart-imob`.
 - **Objetivo** · Acompanhar a operação comercial da imobiliária Maison e facilitar o trabalho dos corretores.
 - **BotConversa** · A entrada, a distribuição e a conversa com o cliente acontecem no BotConversa. O corretor faz os registros comerciais manualmente no Smart Imob. A versão nova começa sem webhook, sem consulta periódica à API e sem dependência do Cloudflare Tunnel.
-- **Perfis** · O gestor acompanha a equipe e administra os cadastros. O corretor consulta os materiais de apoio e trabalha na sua própria carteira.
+- **Perfis** · Administrador acessa e administra tudo. Supervisor acessa todas as carteiras e pode cadastrar e movimentar leads, empreendimentos, wiki e times, mas não usuários. Gerente acompanha a carteira, relatórios e plantões do seu time e pode atribuir leads dentro dele. Corretor trabalha na própria carteira e pode registrar movimentações. SDR trabalha e prepara seus leads, mas não fecha vendas; pode transferir um lead a corretor ativo do mesmo time. Gerentes, corretores e SDRs pertencem a um time.
 - **Prioridades** · Carteira de leads e próximas ações, plantões e dashboard, catálogo de empreendimentos e wiki. Construtoras e parceiros ficam para uma etapa futura.
 - **Protótipo** · SIS Imobiliária v1.6.1 é a referência funcional e visual. Smart Imob é um projeto novo. Preserve o código e o banco do protótipo. Uma migração de dados antigos será avaliada separadamente.
 

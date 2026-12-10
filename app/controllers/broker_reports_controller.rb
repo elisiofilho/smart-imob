@@ -7,7 +7,8 @@ class BrokerReportsController < ApplicationController
   before_action :load_report, except: :index
 
   def index
-    @brokers = User.broker.order(:name, :id)
+    @brokers = User.where(role: %i[ broker sdr ]).order(:name, :id)
+    @brokers = @brokers.where(team_id: current_user.managed_team&.id || -1) if current_user.manager?
   end
 
   def show
@@ -52,7 +53,8 @@ class BrokerReportsController < ApplicationController
   end
 
   def load_report
-    @broker = User.broker.find(params[:broker_id])
+    @broker = User.where(role: %i[ broker sdr ]).find(params[:broker_id])
+    raise ActiveRecord::RecordNotFound if current_user.manager? && @broker.team_id != current_user.managed_team&.id
     @start_on = report_date(:start_on, Date.current.beginning_of_month)
     @end_on = report_date(:end_on, Date.current)
 

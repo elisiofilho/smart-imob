@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       patch :reactivate
     end
   end
+  resources :teams, only: %i[ index create ]
   get "broker-reports", to: "broker_reports#index", as: :broker_reports
   resources :developments, except: :destroy do
     resources :photos, controller: "development_photos", only: %i[ show destroy ]
@@ -43,6 +44,7 @@ Rails.application.routes.draw do
 
     member do
       patch :assign
+      patch :handoff
       patch :link_development
       post :first_contact
       patch :change_stage

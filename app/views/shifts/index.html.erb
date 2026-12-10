@@ -1,7 +1,7 @@
 <% content_for :title, "Plantões · Smart Imob" %>
-<h1><%= current_user.manager? ? "Plantões da equipe" : "Meus plantões" %></h1>
+<h1><%= current_user.admin? || current_user.supervisor? || current_user.manager? ? "Plantões da equipe" : "Meus plantões" %></h1>
 
-<% if current_user.broker? %>
+<% if current_user.broker? || current_user.sdr? %>
   <section class="panel">
     <% if @open_shift %>
       <h2>Plantão em andamento</h2>
@@ -30,7 +30,7 @@
     <ul class="operation-list">
       <% @recent_shifts.each do |shift| %>
         <li>
-          <strong><%= "#{shift.broker.name} · " if current_user.manager? %><%= Shift::MODES.fetch(shift.mode) %></strong>
+          <strong><%= "#{shift.broker.name} · " if current_user.admin? || current_user.supervisor? || current_user.manager? %><%= Shift::MODES.fetch(shift.mode) %></strong>
           <span>Início <%= l(shift.started_at, format: :operational) %></span>
           <span><%= shift.ended_at ? "Encerrado em #{l(shift.ended_at, format: :operational)}" : "Em andamento" %></span>
         </li>

@@ -1,5 +1,5 @@
 class WikiArticlesController < ApplicationController
-  before_action :require_manager, except: %i[ index show ]
+  before_action :require_supervisor, except: %i[ index show ]
   before_action :load_article, only: %i[ show edit update ]
 
   def index

@@ -2,7 +2,7 @@
   <h2>Atendimento</h2>
   <% if @open_service %>
     <p><strong><%= @open_service.active_since? ? "Em andamento" : "Pausado" %></strong> · Tempo ativo <%= active_duration(@open_service.elapsed_milliseconds) %></p>
-    <% if current_user.broker? %>
+    <% if current_user.broker? || current_user.sdr? %>
       <% if @open_service.active_since? %>
         <%= button_to "Pausar atendimento", pause_lead_service_session_path(@lead, @open_service), method: :patch, class: "secondary" %>
       <% else %>
@@ -14,9 +14,9 @@
         <%= form.submit "Encerrar atendimento" %>
       <% end %>
     <% end %>
-  <% elsif current_user.broker? && @open_shift %>
+  <% elsif (current_user.broker? || current_user.sdr?) && @open_shift %>
     <%= button_to "Iniciar atendimento", lead_service_sessions_path(@lead) %>
-  <% elsif current_user.broker? %>
+  <% elsif current_user.broker? || current_user.sdr? %>
     <p><%= link_to "Inicie um plantão para atender", shifts_path %></p>
   <% elsif @service_sessions.empty? %>
     <p>Nenhum atendimento registrado.</p>
