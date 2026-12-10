@@ -512,6 +512,7 @@ a.dashboard-card:hover span { text-decoration: underline; }
   object-fit: contain;
 }
 
+.broker-report-exports,
 .broker-report-filters,
 .broker-report-pages {
   display: flex;

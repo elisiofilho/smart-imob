@@ -1,8 +1,14 @@
-<% content_for :title, "Relatório · #{@broker.name} · Smart Imob" %>
+<% content_for :title, "Relatório de performance · #{@broker.name} · Smart Imob" %>
 <p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
 <div class="resource-heading">
-  <h1>Relatório de <%= @broker.name %></h1>
-  <%= link_to "Baixar CSV", download_broker_report_path(@broker, **@filters), class: "action-link", data: { turbo: false } %>
+  <div>
+    <h1>Relatório de performance</h1>
+    <p><%= @broker.name %></p>
+  </div>
+  <div class="broker-report-exports">
+    <%= link_to "Baixar CSV", download_broker_report_path(@broker, **@filters), data: { turbo: false } %>
+    <%= link_to "Exportar PDF", pdf_broker_report_path(@broker, **@filters), class: "action-link", data: { turbo: false } %>
+  </div>
 </div>
 
 <section class="panel">

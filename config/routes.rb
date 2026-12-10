@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   resources :brokers, only: %i[ index create ] do
     resource :report, only: :show, controller: "broker_reports" do
       get :download
+      get :pdf
     end
     member do
       patch :deactivate

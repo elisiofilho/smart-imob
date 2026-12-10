@@ -7,9 +7,7 @@ class BrokerReportsController < ApplicationController
   before_action :load_report
 
   def show
-    @summary = @events.group(:kind).count
-    stage = Arel.sql("CASE WHEN kind = 'registered' THEN 'received' ELSE details->>'to' END")
-    @stages = @events.where(kind: %w[ registered stage_changed ]).group(stage).distinct.count(:lead_id)
+    load_totals
     @page = params[:page].to_s.to_i.clamp(1, [ (@summary.values.sum.to_f / PAGE_SIZE).ceil, 1 ].max)
     @movements = ordered_events.offset((@page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).to_a
     @has_next_page = @movements.length > PAGE_SIZE
@@ -31,7 +29,23 @@ class BrokerReportsController < ApplicationController
       type: "text/csv; charset=utf-8"
   end
 
+  def pdf
+    load_totals
+    period = @start_on..@end_on
+    metrics = BrokerReportMetrics.new(broker: @broker, period: period, events: @events)
+    data = BrokerReportPdf.new(broker: @broker, period: period, summary: @summary,
+      stages: @stages, metrics: metrics).render
+    response.headers["Cache-Control"] = "private, no-store"
+    send_data data, filename: "relatorio-de-performance-#{@broker.id}-#{@start_on}-#{@end_on}.pdf", type: "application/pdf"
+  end
+
   private
+
+  def load_totals
+    @summary = @events.group(:kind).count
+    stage = Arel.sql("CASE WHEN kind = 'registered' THEN 'received' ELSE details->>'to' END")
+    @stages = @events.where(kind: %w[ registered stage_changed ]).group(stage).distinct.count(:lead_id)
+  end
 
   def load_report
     @broker = User.broker.find(params[:broker_id])
