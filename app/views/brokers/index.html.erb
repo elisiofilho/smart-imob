@@ -28,9 +28,9 @@
   <% if @brokers.empty? %>
     <p>Nenhum corretor cadastrado.</p>
   <% else %>
-    <div class="broker-table">
+    <div class="broker-table broker-table--accounts">
       <table>
-        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Conta</th><th scope="col">Acesso</th><th scope="col">Histórico de acesso</th><th scope="col">Cadastro</th></tr></thead>
+        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Status</th><th scope="col">Ação</th><th scope="col">Histórico</th><th scope="col">Editar</th></tr></thead>
         <tbody>
           <% @brokers.each do |broker| %>
             <tr>
@@ -41,14 +41,14 @@
               <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
               <td>
                 <% if broker.active? %>
-                  <%= button_to "Desativar acesso", deactivate_broker_path(broker), method: :patch,
+                  <%= button_to "Desativar", deactivate_broker_path(broker), method: :patch,
                         form: { data: { turbo_confirm: "Desativar o acesso de #{broker.name}?" } } %>
                 <% else %>
-                  <%= button_to "Reativar acesso", reactivate_broker_path(broker), method: :patch %>
+                  <%= button_to "Reativar", reactivate_broker_path(broker), method: :patch %>
                 <% end %>
               </td>
-              <td><%= link_to "Ver histórico", broker_access_history_path(broker) %></td>
-              <td><%= link_to "Editar cadastro", edit_broker_path(broker) %></td>
+              <td><%= link_to "Histórico", broker_access_history_path(broker) %></td>
+              <td><%= link_to "Editar", edit_broker_path(broker) %></td>
             </tr>
           <% end %>
         </tbody>

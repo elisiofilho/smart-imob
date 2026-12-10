@@ -327,8 +327,13 @@ a.dashboard-card:hover span { text-decoration: underline; }
 
 .broker-table { overflow-x: auto; }
 .broker-table table { min-width: 40rem; }
-.broker-table th:nth-child(2) { width: 20%; }
-.broker-table th:last-child { width: 14%; }
+.broker-table--accounts table { min-width: 48rem; }
+.broker-table--accounts th:nth-child(1) { width: 16%; }
+.broker-table--accounts th:nth-child(2) { width: 24%; }
+.broker-table--accounts th:nth-child(3) { width: 10%; }
+.broker-table--accounts th:nth-child(4) { width: 18%; }
+.broker-table--accounts th:nth-child(5) { width: 16%; }
+.broker-table--accounts th:nth-child(6) { width: 16%; }
 .broker-access-history li { align-items: center; }
 
 .dashboard-table { overflow-x: auto; }
