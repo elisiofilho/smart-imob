@@ -16,8 +16,7 @@ Rails.application.routes.draw do
     patch :finish, on: :member
   end
   resource :session, only: %i[ new create destroy ]
-  resources :brokers, only: %i[ index create edit update ] do
-    resource :access_history, only: :show, controller: "broker_access_histories"
+  resources :brokers, only: %i[ index show create edit update ] do
     resource :report, only: :show, controller: "broker_reports" do
       get :download
       get :pdf

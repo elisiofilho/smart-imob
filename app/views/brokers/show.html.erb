@@ -1,18 +1,27 @@
-<% content_for :title, "Histórico de acesso · #{@broker.name} · Smart Imob" %>
+<% content_for :title, "#{@broker.name} · Corretores · Smart Imob" %>
 <p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
 
 <div class="resource-heading">
   <div class="broker-report-title">
-    <h1>Histórico de acesso</h1>
-    <span class="resource-tag"><%= @broker.name %></span>
+    <h1><%= @broker.name %></h1>
+    <span class="resource-tag"><%= @broker.active? ? "Conta ativa" : "Conta inativa" %></span>
   </div>
+  <%= link_to "Editar cadastro", edit_broker_path(@broker), class: "action-link" %>
 </div>
 
 <section class="panel">
-  <h2>Ativações e desativações</h2>
-  <% if @events.any? %>
+  <h2>Dados do corretor</h2>
+  <dl class="resource-facts">
+    <div><dt>E-mail</dt><dd><%= @broker.email %></dd></div>
+    <div><dt>Cadastrado em</dt><dd><%= l(@broker.created_at, format: :operational) %></dd></div>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Histórico de acesso</h2>
+  <% if @access_events.any? %>
     <ol class="lead-history broker-access-history" role="list">
-      <% @events.each do |event| %>
+      <% @access_events.each do |event| %>
         <li>
           <div>
             <strong><%= event.active? ? "Acesso reativado" : "Acesso desativado" %></strong>
