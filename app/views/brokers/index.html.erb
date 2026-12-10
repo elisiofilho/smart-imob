@@ -1,45 +1,13 @@
 <% content_for :title, "Usuários · Smart Imob" %>
-<h1>Usuários</h1>
-<section class="panel">
-  <h2>Novo usuário</h2>
-  <% if @broker.errors.any? %>
-    <ul class="alert" role="alert">
-      <% @broker.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
-  <%= form_with model: @broker, url: brokers_path do |form| %>
-    <%= form.label :name, "Nome" %>
-    <%= form.text_field :name, required: true %>
-    <%= form.label :email, "E-mail" %>
-    <%= form.email_field :email, required: true %>
-    <%= form.label :role, "Perfil" %>
-    <%= form.select :role, User::ROLES.map { |key, label| [ label, key ] }, {}, required: true %>
-    <%= form.label :team_id, "Time (gerente, corretor ou SDR)" %>
-    <%= form.collection_select :team_id, @teams, :id, :name, include_blank: "Sem time" %>
-    <%= form.label :whatsapp_phone, "Telefone/WhatsApp (opcional)" %>
-    <%= form.telephone_field :whatsapp_phone, autocomplete: "tel" %>
-    <%= form.label :creci_number, "CRECI (opcional)" %>
-    <%= form.text_field :creci_number, autocomplete: "off" %>
-    <%= form.label :creci_state, "Estado do CRECI" %>
-    <%= form.select :creci_state, User::BRAZILIAN_STATES.map { |code, state| [ "#{state} (#{code})", code ] },
-          { include_blank: "Selecione" } %>
-    <%= form.label :started_on, "Data de início na imobiliária (opcional)" %>
-    <%= form.date_field :started_on %>
-    <%= form.label :password, "Senha inicial (mínimo de 12 caracteres)" %>
-    <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password" %>
-    <%= form.label :profile_photo, "Foto do corretor (opcional)" %>
-    <%= form.file_field :profile_photo, accept: User::PROFILE_PHOTO_TYPES.join(",") %>
-    <p class="field-hint">JPG, PNG, WebP ou GIF, até 5 MB.</p>
-    <%= form.submit "Cadastrar usuário" %>
-  <% end %>
-</section>
+<div class="resource-heading">
+  <h1>Usuários</h1>
+  <%= link_to "Cadastrar usuário", new_broker_path, class: "action-link" %>
+</div>
 
 <section class="panel">
   <h2>Usuários cadastrados</h2>
   <% if @brokers.empty? %>
-    <p>Nenhum corretor cadastrado.</p>
+    <p>Nenhum usuário cadastrado.</p>
   <% else %>
     <div class="broker-table broker-table--accounts">
       <table>
