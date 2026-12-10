@@ -11,7 +11,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     sign_in(" GESTOR@example.test ")
     assert_redirected_to root_path
     follow_redirect!
-    assert_select "strong", "Gestor"
+    assert_select "h1", "Desempenho comercial"
 
     assert_difference "User.broker.count", 1 do
       post brokers_path, params: { user: { name: "Pessoa Corretora", email: "CORRETOR@example.test",
@@ -27,7 +27,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     sign_in("corretor@example.test")
     assert_redirected_to root_path
     follow_redirect!
-    assert_select "strong", "Corretor"
+    assert_select "h1", "Desempenho comercial"
     assert_select "nav a", text: "Corretores", count: 0
 
     get brokers_path

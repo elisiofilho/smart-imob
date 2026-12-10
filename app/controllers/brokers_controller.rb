@@ -7,7 +7,7 @@ class BrokersController < ApplicationController
   end
 
   def create
-    @broker = User.new(params.expect(user: [ :name, :email, :password ]))
+    @broker = User.new(params.expect(user: [ :name, :email, :password, :profile_photo ]))
     @broker.role = :broker
 
     if @broker.save

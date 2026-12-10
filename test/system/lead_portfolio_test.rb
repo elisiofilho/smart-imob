@@ -11,7 +11,7 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     fill_in "E-mail", with: broker.email
     fill_in "Senha", with: password
     click_on "Entrar"
-    assert_selector "h1", text: "Dashboard comercial"
+    assert_selector "h1", text: "Desempenho comercial"
     assert_selector ".site-nav .brand img"
     assert_selector ".site-nav [aria-current='page']", text: "Painel"
     within("nav") { click_on "Plantões" }
