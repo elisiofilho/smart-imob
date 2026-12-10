@@ -5,9 +5,9 @@ class BrokerReportsTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   test "manager sees historical responsibility, inclusive dates and safe CSV output" do
-    manager = User.create!(name: "Gestora", email: "manager@example.test", role: :manager, password: PASSWORD)
-    broker = User.create!(name: "Isaque", email: "isaque@example.test", password: PASSWORD)
-    another = User.create!(name: "Outro corretor", email: "outro@example.test", password: PASSWORD)
+    manager = create_test_user!(name: "Gestora", email: "manager@example.test", role: :manager, password: PASSWORD)
+    broker = create_test_user!(name: "Isaque", email: "isaque@example.test", password: PASSWORD)
+    another = create_test_user!(name: "Outro corretor", email: "outro@example.test", password: PASSWORD)
     day = Date.current - 2
     travel_to(day.end_of_day - 1.minute) do
       lead = Lead.new(name: "=Lead teste", phone: "00000000000", assignee: broker, received_at: day.beginning_of_day)
@@ -61,7 +61,7 @@ class BrokerReportsTest < ActionDispatch::IntegrationTest
   end
 
   test "performance uses the new opportunities cohort and clips completed shifts to the period" do
-    broker = User.create!(name: "Corretora", email: "performance@example.test", password: PASSWORD)
+    broker = create_test_user!(name: "Corretora", email: "performance@example.test", password: PASSWORD)
     day = Date.current - 2
     from = day.beginning_of_day
     travel_to(from + 5.hours) do

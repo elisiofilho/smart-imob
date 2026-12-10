@@ -4,7 +4,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = User.create!(name: "Pessoa Gestora", email: "gestor@example.test", role: :manager, password: PASSWORD)
+    @manager = create_test_user!(name: "Pessoa Gestora", email: "gestor@example.test", role: :manager, password: PASSWORD)
   end
 
   test "manager registers a broker and the broker can sign in but cannot manage accounts" do
@@ -15,7 +15,8 @@ class AccessTest < ActionDispatch::IntegrationTest
 
     assert_difference "User.broker.count", 1 do
       post brokers_path, params: { user: { name: "Pessoa Corretora", email: "CORRETOR@example.test",
-                                             password: PASSWORD, role: "manager", active: false } }
+                                             password: PASSWORD, role: "broker", team_id: @manager.team_id,
+                                             active: false } }
       assert_redirected_to brokers_path
     end
     follow_redirect!
@@ -51,7 +52,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   end
 
   test "manager can revoke and restore broker access with a permanent history" do
-    broker = User.create!(name: "Pessoa Corretora", email: "corretor@example.test", password: PASSWORD)
+    broker = create_test_user!(name: "Pessoa Corretora", email: "corretor@example.test", password: PASSWORD)
     shift = Shift.create!(broker: broker, mode: "remote", started_at: Time.current)
     broker_session = open_session
     broker_session.post session_path, params: { email: broker.email, password: PASSWORD }

@@ -5,8 +5,8 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
 
   test "manager publishes materials and the broker finds them and links a development" do
     password = "senha ficticia para teste"
-    manager = User.create!(name: "Gestor", email: "manager@example.test", role: :manager, password: password)
-    broker = User.create!(name: "Corretor", email: "broker@example.test", password: password)
+    manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :manager, password: password)
+    broker = create_test_user!(name: "Corretor", email: "broker@example.test", password: password)
 
     sign_in(manager, password)
     click_on "Empreendimentos"
