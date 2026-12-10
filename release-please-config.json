@@ -2,6 +2,9 @@
   "release-type": "ruby",
   "version-file": "lib/smart_imob/version.rb",
   "include-v-in-tag": true,
+  "packages": {
+    ".": {}
+  },
   "changelog-sections": [
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug Fixes" },
