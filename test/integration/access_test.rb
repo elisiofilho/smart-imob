@@ -62,12 +62,12 @@ class AccessTest < ActionDispatch::IntegrationTest
 
     sign_in(@manager.email)
     patch deactivate_broker_path(@manager)
-    assert_response :not_found
+    assert_response :forbidden
     assert_difference "BrokerAccessEvent.count", 1 do
       patch deactivate_broker_path(broker)
-      assert_redirected_to brokers_path
+      assert_redirected_to broker_path(broker)
       patch deactivate_broker_path(broker)
-      assert_redirected_to brokers_path
+      assert_redirected_to broker_path(broker)
     end
     refute broker.reload.active?
     assert_equal broker, shift.reload.broker
@@ -77,7 +77,7 @@ class AccessTest < ActionDispatch::IntegrationTest
     inactive_session.assert_response :unprocessable_entity
 
     patch reactivate_broker_path(broker)
-    assert_redirected_to brokers_path
+    assert_redirected_to broker_path(broker)
     follow_redirect!
     assert_select "details li", /Desativado por Pessoa Gestora/
     assert_select "details li", /Reativado por Pessoa Gestora/

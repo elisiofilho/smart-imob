@@ -32,7 +32,7 @@ class BrokerReportsTest < ActionDispatch::IntegrationTest
 
     broker.update!(active: false)
     post session_path, params: { email: manager.email, password: PASSWORD }
-    get brokers_path
+    get broker_reports_path
     assert_select "a[href=?]", broker_report_path(broker), text: "Ver relatório"
 
     get broker_report_path(broker, **filters)
