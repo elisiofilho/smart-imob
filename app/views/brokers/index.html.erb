@@ -16,6 +16,9 @@
     <%= form.email_field :email, required: true %>
     <%= form.label :password, "Senha inicial (mínimo de 12 caracteres)" %>
     <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password" %>
+    <%= form.label :profile_photo, "Foto do corretor (opcional)" %>
+    <%= form.file_field :profile_photo, accept: User::PROFILE_PHOTO_TYPES.join(",") %>
+    <p class="field-hint">JPG, PNG, WebP ou GIF, até 5 MB.</p>
     <%= form.submit "Cadastrar corretor" %>
   <% end %>
 </section>

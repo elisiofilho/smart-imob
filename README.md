@@ -40,7 +40,7 @@ Em **Corretores**, o gestor pode abrir **Ver relatório** para qualquer corretor
 
 ## Plantões, atendimentos e painel
 
-No perfil de corretor, abra **Plantões** e escolha **In loco** ou **Remoto**. Com um plantão aberto, inicie um atendimento a partir de um lead da sua carteira. Pause, retome e encerre a sessão escolhendo um desfecho. Antes de encerrar o plantão, conclua o atendimento em aberto. O primeiro contato continua sendo registrado na ficha do lead.
+O painel **Desempenho comercial** apresenta indicadores da operação. No perfil de corretor, abra **Plantões** e escolha **In loco** ou **Remoto**. Com um plantão aberto, inicie um atendimento a partir de um lead da sua carteira. Pause, retome e encerre a sessão escolhendo um desfecho. Antes de encerrar o plantão, conclua o atendimento em aberto. O primeiro contato continua sendo registrado na ficha do lead. O gestor pode incluir uma foto opcional ao cadastrar o corretor; ela aparece ao lado do botão **Sair**.
 
 O painel do gestor mostra a presença atual dos corretores com contas ativas. **Hoje**, **Esta semana** e **Este mês** filtram os registros da atividade comercial em horário de Maceió. O painel soma o tempo ativo das sessões encerradas no período, excluindo as pausas. As pendências e a presença mostram a situação atual.
 

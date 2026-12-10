@@ -99,6 +99,6 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     click_on "Ocultar senha"
     assert_selector "input#password[type='password']"
     click_on "Entrar"
-    assert_selector "h1", text: "Dashboard comercial"
+    assert_selector "h1", text: "Desempenho comercial"
   end
 end
