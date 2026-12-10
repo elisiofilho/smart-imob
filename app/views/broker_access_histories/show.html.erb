@@ -1,0 +1,28 @@
+<% content_for :title, "Histórico de acesso · #{@broker.name} · Smart Imob" %>
+<p><%= link_to "‹ Voltar aos corretores", brokers_path %></p>
+
+<div class="resource-heading">
+  <div class="broker-report-title">
+    <h1>Histórico de acesso</h1>
+    <span class="resource-tag"><%= @broker.name %></span>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Ativações e desativações</h2>
+  <% if @events.any? %>
+    <ol class="lead-history broker-access-history" role="list">
+      <% @events.each do |event| %>
+        <li>
+          <div>
+            <strong><%= event.active? ? "Acesso reativado" : "Acesso desativado" %></strong>
+            <span>Por <%= event.actor.name %></span>
+          </div>
+          <time datetime="<%= event.created_at.iso8601 %>"><%= l(event.created_at, format: :operational) %></time>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p>Nenhuma alteração de acesso registrada para este corretor.</p>
+  <% end %>
+</section>

@@ -329,6 +329,7 @@ a.dashboard-card:hover span { text-decoration: underline; }
 .broker-table table { min-width: 40rem; }
 .broker-table th:nth-child(2) { width: 20%; }
 .broker-table th:last-child { width: 14%; }
+.broker-access-history li { align-items: center; }
 
 .dashboard-table { overflow-x: auto; }
 .dashboard-table table { table-layout: auto; }

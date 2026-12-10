@@ -4,7 +4,11 @@ class BrokerReportsController < ApplicationController
   PAGE_SIZE = 50
 
   before_action :require_manager
-  before_action :load_report
+  before_action :load_report, except: :index
+
+  def index
+    @brokers = User.broker.order(:name, :id)
+  end
 
   def show
     load_totals

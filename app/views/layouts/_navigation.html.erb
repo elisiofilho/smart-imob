@@ -16,6 +16,7 @@
       <% end %>
       <% if current_user.manager? %>
         <li><%= section_link_to "Corretores", brokers_path, "brokers" %></li>
+        <li><%= section_link_to "Relatórios", broker_reports_path, "broker_reports" %></li>
       <% end %>
     </ul>
 
