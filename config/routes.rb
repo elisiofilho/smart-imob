@@ -16,7 +16,7 @@ Rails.application.routes.draw do
     patch :finish, on: :member
   end
   resource :session, only: %i[ new create destroy ]
-  resources :brokers, only: %i[ index show create edit update ] do
+  resources :brokers, path: "users", only: %i[ index show create edit update ] do
     resource :report, only: :show, controller: "broker_reports" do
       get :download
       get :pdf
@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       patch :reactivate
     end
   end
+  get "/brokers", to: redirect("/users"), as: :legacy_brokers
   resources :teams, only: %i[ index create ]
   get "broker-reports", to: "broker_reports#index", as: :broker_reports
   resources :developments, except: :destroy do
