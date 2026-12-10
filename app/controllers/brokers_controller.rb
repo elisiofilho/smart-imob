@@ -65,7 +65,6 @@ class BrokersController < ApplicationController
 
   def load_brokers
     @brokers = User.broker.order(:name, :id)
-    @access_history = BrokerAccessEvent.includes(:actor).order(created_at: :desc, id: :desc).group_by(&:broker_id)
   end
 
   def render_invalid_broker

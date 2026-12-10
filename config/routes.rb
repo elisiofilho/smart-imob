@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   resource :session, only: %i[ new create destroy ]
   resources :brokers, only: %i[ index create edit update ] do
+    resource :access_history, only: :show, controller: "broker_access_histories"
     resource :report, only: :show, controller: "broker_reports" do
       get :download
       get :pdf
@@ -26,6 +27,7 @@ Rails.application.routes.draw do
       patch :reactivate
     end
   end
+  get "broker-reports", to: "broker_reports#index", as: :broker_reports
   resources :developments, except: :destroy do
     resources :photos, controller: "development_photos", only: %i[ show destroy ]
   end
