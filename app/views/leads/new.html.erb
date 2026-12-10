@@ -20,7 +20,7 @@
     <% end %>
     <%= form.label :development_name, "Empreendimento de interesse (texto livre)" %>
     <%= form.text_field :development_name %>
-    <%= form.label :received_at, "Entrada em Maceió (em branco para agora)" %>
+    <%= form.label :received_at, "Entrada em (em branco para agora)" %>
     <%= form.datetime_local_field :received_at %>
     <% if current_user.manager? %>
       <%= form.label :assignee_id, "Responsável" %>

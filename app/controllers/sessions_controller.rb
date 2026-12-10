@@ -17,6 +17,7 @@ class SessionsController < ApplicationController
     if user&.active?
       reset_session
       session[:user_id] = user.id
+      session[:user_version] = user.session_version
       redirect_to root_path, status: :see_other
     else
       flash.now.alert = "E-mail ou senha inválidos."

@@ -9,6 +9,48 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     @other = User.create!(name: "Outra pessoa", email: "outro@example.test", password: PASSWORD)
   end
 
+  test "managers maintain the gallery and brokers can view its photos" do
+    sign_in(@manager)
+    post developments_path, params: {
+      development: { name: "Mirante", photos: [ fixture_file_upload("wiki-image.png", "image/png") ] }
+    }
+    item = Development.find_by!(name: "Mirante")
+    assert_redirected_to item
+    original = item.photos_attachments.sole
+
+    patch development_path(item), params: {
+      development: { photos: [ fixture_file_upload("wiki-image.png", "image/png") ] }
+    }
+    assert_redirected_to item
+    assert_equal 2, item.photos_attachments.count
+
+    patch development_path(item), params: { development: { photos: [ original.blob.signed_id ] } }
+    assert_response :unprocessable_entity
+    assert_equal 2, item.photos_attachments.count
+
+    path = development_photo_path(item, original)
+    delete session_path
+    get path
+    assert_redirected_to new_session_path
+
+    sign_in(@broker)
+    get development_path(item)
+    assert_select ".development-photo-grid img", count: 2
+    get path
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal file_fixture("wiki-image.png").binread, response.body.b
+    delete path
+    assert_response :forbidden
+
+    sign_in(@manager)
+    delete path
+    assert_redirected_to edit_development_path(item)
+    get path
+    assert_response :not_found
+    assert_equal 1, item.photos_attachments.count
+  end
+
   test "manager maintains the catalog and the broker links an item without losing the original interest" do
     sign_in(@manager)
     post developments_path, params: {
@@ -43,6 +85,11 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_select "a[href='https://example.test/planta']", count: 1
     assert_select "dd", "Mais de R$ 500 mil até R$ 750 mil"
     assert_select "dd", "Rua das Flores, 10"
+    assert_select "dd", "Ponta Verde"
+
+    item.update!(location: "https://example.test/mapa")
+    get development_path(item)
+    assert_select "dd a[href='https://example.test/mapa'][target='_blank']", "Abrir localização"
     assert_select "dd", "Construtora Mirante"
     assert_select "dd", "Apartamento"
     assert_select "dd", "10/03/2028"
@@ -100,7 +147,12 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     post wiki_articles_path, params: { wiki_article: { title: "Agendar visita", category: "Visitas", body: "Confirme a disponibilidade." } }
     article = WikiArticle.find_by!(title: "Agendar visita")
     assert_redirected_to wiki_article_path(article)
-    patch wiki_article_path(article), params: { wiki_article: { body: "Combine o horário com o cliente.\nConfirme na véspera." } }
+    follow_redirect!
+    assert_select ".record-footer", /Cadastrado em/
+    assert_select ".record-footer time", count: 1
+    travel 1.minute do
+      patch wiki_article_path(article), params: { wiki_article: { body: "Combine o horário com o cliente.\nConfirme na véspera." } }
+    end
     assert_redirected_to wiki_article_path(article)
 
     sign_in(@broker)
@@ -109,6 +161,8 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_select ".resource-card-heading .resource-tag", "Visitas"
     get wiki_article_path(article)
     assert_select ".resource-text", /Confirme na véspera/
+    assert_select ".record-footer div", /Atualizado em/
+    assert_select ".record-footer time", count: 2
     assert_select "a", text: "Editar procedimento", count: 0
     patch wiki_article_path(article), params: { wiki_article: { title: "Alteração proibida" } }
     assert_response :forbidden

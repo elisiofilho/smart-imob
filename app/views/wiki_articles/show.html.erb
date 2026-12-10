@@ -19,4 +19,10 @@
   <% else %>
     <div class="resource-text"><%= @article.body %></div>
   <% end %>
+  <footer class="record-footer">
+    <div>Cadastrado em <time datetime="<%= @article.created_at.iso8601 %>"><%= l(@article.created_at, format: :operational) %></time></div>
+    <% if @article.updated_at > @article.created_at %>
+      <div>Atualizado em <time datetime="<%= @article.updated_at.iso8601 %>"><%= l(@article.updated_at, format: :operational) %></time></div>
+    <% end %>
+  </footer>
 </article>

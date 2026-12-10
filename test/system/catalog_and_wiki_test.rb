@@ -23,6 +23,7 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     assert_field "Data prevista de entrega", disabled: false
     check "Já entregue"
     fill_in "Links dos materiais de venda", with: "https://example.test/folder\nhttps://example.test/planta"
+    attach_file "Adicionar fotos", file_fixture("wiki-image.png")
     click_on "Salvar empreendimento"
     assert_text "Empreendimento salvo."
     assert_selector "dd", text: "Já entregue"
@@ -63,6 +64,19 @@ class CatalogAndWikiSystemTest < ActionDispatch::SystemTestCase
     click_on "Buscar"
     click_on "Residencial Mirante"
     assert_selector "h1", text: "Residencial Mirante"
+    find(".development-photo-grid a").click
+    within("dialog[open]") do
+      assert_selector "img[alt='Foto 1 de Residencial Mirante']" do |image|
+        page.evaluate_script(<<~JS, image)
+          ((image) => {
+            const { width, height } = image.getBoundingClientRect()
+            return image.naturalWidth > 0 && width > innerWidth * 0.75 && height > innerHeight * 0.65
+          })(arguments[0])
+        JS
+      end
+      click_on "Fechar"
+    end
+    assert_no_selector "dialog[open]"
 
     click_on "Carteira de leads"
     click_on "Registrar lead"

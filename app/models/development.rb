@@ -1,6 +1,12 @@
 require "uri"
 
 class Development < ApplicationRecord
+  PHOTO_TYPES = %w[ image/jpeg image/png image/webp image/gif ].freeze
+  MAX_PHOTO_BYTES = 10.megabytes
+  MAX_PHOTOS_PER_UPLOAD = 10
+
+  has_many_attached :photos
+
   TYPES = %w[ Casa Apartamento Terreno ].freeze
   PRICE_RANGES = [
     "Até R$ 250 mil",
@@ -29,6 +35,10 @@ class Development < ApplicationRecord
 
   def materials_links_text=(text)
     self.materials_links = text.to_s.lines.map(&:strip).reject(&:blank?).uniq
+  end
+
+  def location_web_uri
+    web_uri(location.to_s.strip)
   end
 
   def materials_web_uris

@@ -28,9 +28,6 @@
         </div>
       <% end %>
       <div>
-        <dt>Registrado em</dt><dd><%= l(@lead.created_at, format: :operational) %></dd>
-      </div>
-      <div>
         <dt>Próxima ação</dt>
         <dd>
           <% if @lead.next_action %>
@@ -41,6 +38,9 @@
         </dd>
       </div>
     </dl>
+    <p class="record-footer">
+      Registrado em <time datetime="<%= @lead.created_at.iso8601 %>"><%= l(@lead.created_at, format: :operational) %></time>
+    </p>
   </header>
 
   <div class="lead-forms">

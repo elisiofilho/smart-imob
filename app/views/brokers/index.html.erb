@@ -25,17 +25,44 @@
   <% if @brokers.empty? %>
     <p>Nenhum corretor cadastrado.</p>
   <% else %>
-    <table>
-      <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Conta</th></tr></thead>
-      <tbody>
-        <% @brokers.each do |broker| %>
-          <tr>
-            <td><%= broker.name %></td>
-            <td><%= broker.email %></td>
-            <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+    <div class="broker-table">
+      <table>
+        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Conta</th><th scope="col">Acesso</th><th scope="col">Histórico</th></tr></thead>
+        <tbody>
+          <% @brokers.each do |broker| %>
+            <tr>
+              <td><%= broker.name %></td>
+              <td><%= broker.email %></td>
+              <td><%= broker.active? ? "Ativa" : "Inativa" %></td>
+              <td>
+                <% if broker.active? %>
+                  <%= button_to "Desativar acesso", deactivate_broker_path(broker), method: :patch,
+                        form: { data: { turbo_confirm: "Desativar o acesso de #{broker.name}?" } } %>
+                <% else %>
+                  <%= button_to "Reativar acesso", reactivate_broker_path(broker), method: :patch %>
+                <% end %>
+              </td>
+              <td>
+                <% if (events = @access_history[broker.id]).present? %>
+                  <details>
+                    <summary>Ver histórico</summary>
+                    <ul>
+                      <% events.each do |event| %>
+                        <li>
+                          <%= event.active? ? "Reativado" : "Desativado" %> por <%= event.actor.name %> em
+                          <time datetime="<%= event.created_at.iso8601 %>"><%= l(event.created_at, format: :operational) %></time>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </details>
+                <% else %>
+                  <span>Sem alterações</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% end %>
 </section>

@@ -1,0 +1,30 @@
+<section class="development-photos" data-controller="photo-gallery">
+  <h2 class="resource-section-title">Fotos do empreendimento</h2>
+  <% photos = development.photos_attachments.includes(:blob).order(:id).to_a if development.persisted? %>
+  <% if photos.present? %>
+    <ul class="development-photo-grid">
+      <% photos.each_with_index do |photo, index| %>
+        <% description = "Foto #{index + 1} de #{development.name}" %>
+        <% path = development_photo_path(development, photo) %>
+        <li>
+          <%= link_to path, target: "_blank", rel: "noopener", data: { action: "photo-gallery#open" } do %>
+            <%= image_tag path, alt: description, loading: "lazy", decoding: "async" %>
+          <% end %>
+          <% if editable %>
+            <%= button_to "Remover foto", path, method: :delete,
+                  form: { data: { turbo_confirm: "Remover esta foto do empreendimento?" } },
+                  aria: { label: "Remover #{description.sub("Foto", "foto")}" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <dialog class="development-photo-dialog" aria-label="Foto ampliada" data-photo-gallery-target="dialog">
+      <form method="dialog" data-turbo="false">
+        <button type="submit">Fechar</button>
+      </form>
+      <img alt="" data-photo-gallery-target="image">
+    </dialog>
+  <% else %>
+    <p>Nenhuma foto cadastrada.</p>
+  <% end %>
+</section>

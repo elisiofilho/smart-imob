@@ -50,6 +50,46 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", "E-mail ou senha inválidos."
   end
 
+  test "manager can revoke and restore broker access with a permanent history" do
+    broker = User.create!(name: "Pessoa Corretora", email: "corretor@example.test", password: PASSWORD)
+    shift = Shift.create!(broker: broker, mode: "remote", started_at: Time.current)
+    broker_session = open_session
+    broker_session.post session_path, params: { email: broker.email, password: PASSWORD }
+    broker_session.patch deactivate_broker_path(broker)
+    broker_session.assert_response :forbidden
+
+    sign_in(@manager.email)
+    patch deactivate_broker_path(@manager)
+    assert_response :not_found
+    assert_difference "BrokerAccessEvent.count", 1 do
+      patch deactivate_broker_path(broker)
+      assert_redirected_to brokers_path
+      patch deactivate_broker_path(broker)
+      assert_redirected_to brokers_path
+    end
+    refute broker.reload.active?
+    assert_equal broker, shift.reload.broker
+
+    inactive_session = open_session
+    inactive_session.post session_path, params: { email: broker.email, password: PASSWORD }
+    inactive_session.assert_response :unprocessable_entity
+
+    patch reactivate_broker_path(broker)
+    assert_redirected_to brokers_path
+    follow_redirect!
+    assert_select "details li", /Desativado por Pessoa Gestora/
+    assert_select "details li", /Reativado por Pessoa Gestora/
+    assert_select "details time[datetime]", count: 2
+    assert_equal [ false, true ], broker.broker_access_events.order(:id).pluck(:active)
+
+    broker_session.get root_path
+    broker_session.assert_redirected_to new_session_path
+    broker_session.post session_path, params: { email: broker.email, password: PASSWORD }
+    broker_session.assert_redirected_to root_path
+    broker_session.get root_path
+    broker_session.assert_response :success
+  end
+
   test "invalid passwords and duplicate emails are rejected" do
     sign_in(@manager.email, password: "incorreta")
     assert_response :unprocessable_entity

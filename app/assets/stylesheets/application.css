@@ -300,6 +300,9 @@ th:last-child { width: 19%; }
 a.dashboard-card:hover span { text-decoration: underline; }
 .dashboard-card strong { font-size: 1.75rem; }
 
+.broker-table { overflow-x: auto; }
+.broker-table table { min-width: 40rem; }
+
 .dashboard-table { overflow-x: auto; }
 .dashboard-table table { table-layout: auto; }
 .dashboard-table td, .dashboard-table th { width: auto; padding: .6rem; white-space: nowrap; border-color: var(--maison-border); }
@@ -447,4 +450,64 @@ a.dashboard-card:hover span { text-decoration: underline; }
 
   .login-logo { width: clamp(6rem, 12vw, 9.25rem); }
   .login-content { align-self: center; }
+}
+
+.record-footer { margin: 1.25rem 0 0; padding-top: .75rem; border-top: 1px solid var(--maison-border); color: var(--maison-muted); font-size: .875rem; }
+
+.development-photo-management {
+  margin-top: 1rem;
+}
+
+.development-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.development-photo-grid a,
+.development-photo-grid img {
+  display: block;
+}
+
+.development-photo-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.development-photo-grid form {
+  margin-top: 0.5rem;
+}
+
+.development-photo-dialog {
+  box-sizing: border-box;
+  width: min(94vw, 72rem);
+  height: 90dvh;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.development-photo-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.development-photo-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.development-photo-dialog form {
+  text-align: right;
+  margin-bottom: 0.75rem;
+}
+
+.development-photo-dialog img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
