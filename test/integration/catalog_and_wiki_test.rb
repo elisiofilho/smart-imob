@@ -4,9 +4,9 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @manager = User.create!(name: "Gestor", email: "gestor@example.test", role: :manager, password: PASSWORD)
-    @broker = User.create!(name: "Corretor", email: "corretor@example.test", password: PASSWORD)
-    @other = User.create!(name: "Outra pessoa", email: "outro@example.test", password: PASSWORD)
+    @manager = create_test_user!(name: "Gestor", email: "gestor@example.test", role: :manager, password: PASSWORD)
+    @broker = create_test_user!(name: "Corretor", email: "corretor@example.test", password: PASSWORD)
+    @other = create_test_user!(name: "Outra pessoa", email: "outro@example.test", password: PASSWORD)
   end
 
   test "managers maintain the gallery and brokers can view its photos" do

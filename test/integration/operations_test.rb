@@ -111,7 +111,7 @@ class OperationsTest < ActionDispatch::IntegrationTest
   private
 
   def user(name, role)
-    User.create!(name: name, email: "#{name.downcase}@example.test", role: role, password: PASSWORD)
+    create_test_user!(name: name, email: "#{name.downcase}@example.test", role: role, password: PASSWORD)
   end
 
   def sign_in(user)

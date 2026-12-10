@@ -4,9 +4,9 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
   PASSWORD = "senha ficticia de teste"
 
   setup do
-    @broker = User.create!(name: "Corretor A", email: "a@example.test", role: :broker, password: PASSWORD)
-    @other = User.create!(name: "Corretor B", email: "b@example.test", role: :broker, password: PASSWORD)
-    @manager = User.create!(name: "Gestor", email: "manager@example.test", role: :manager, password: PASSWORD)
+    @broker = create_test_user!(name: "Corretor A", email: "a@example.test", role: :broker, password: PASSWORD)
+    @other = create_test_user!(name: "Corretor B", email: "b@example.test", role: :broker, password: PASSWORD)
+    @manager = create_test_user!(name: "Gestor", email: "manager@example.test", role: :manager, password: PASSWORD)
   end
 
   test "broker registers and moves a lead while the manager can inspect the history" do

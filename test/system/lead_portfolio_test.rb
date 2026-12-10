@@ -5,7 +5,7 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
 
   test "broker registers a lead and completes a follow-up in the browser" do
     password = "senha ficticia para teste"
-    broker = User.create!(name: "Pessoa Corretora", email: "broker@example.test", password: password)
+    broker = create_test_user!(name: "Pessoa Corretora", email: "broker@example.test", password: password)
 
     visit root_path
     fill_in "E-mail", with: broker.email
