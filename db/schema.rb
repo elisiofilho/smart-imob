@@ -165,7 +165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
     t.bigint "team_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["team_id"], name: "index_users_on_team_id"
-    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying::text, 'supervisor'::character varying::text, 'manager'::character varying::text, 'broker'::character varying::text, 'sdr'::character varying::text])", name: "users_valid_role"
+    t.check_constraint "role::text = ANY (ARRAY['admin'::character varying, 'supervisor'::character varying, 'manager'::character varying, 'broker'::character varying, 'sdr'::character varying]::text[])", name: "users_valid_role"
   end
 
   create_table "wiki_articles", force: :cascade do |t|
@@ -184,8 +184,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   add_foreign_key "lead_events", "users", column: "actor_id"
   add_foreign_key "lead_events", "users", column: "assignee_id"
   add_foreign_key "leads", "developments"
-  add_foreign_key "leads", "users", column: "assignee_id"
   add_foreign_key "leads", "teams"
+  add_foreign_key "leads", "users", column: "assignee_id"
   add_foreign_key "service_sessions", "leads"
   add_foreign_key "service_sessions", "shifts"
   add_foreign_key "shifts", "users", column: "broker_id"

@@ -4,7 +4,7 @@ Aplicação Rails para a operação comercial da imobiliária Maison. A aplicaç
 
 ## Desenvolvimento local
 
-Use Ruby 3.4.13 e PostgreSQL com suporte a ICU para as buscas do catálogo e da wiki. A validação local usou Rails 8.1.4.1 e PostgreSQL 15.
+Use Ruby 3.4.13 e PostgreSQL 15 com suporte a ICU para as buscas do catálogo e da wiki. A CI usa a mesma versão principal do PostgreSQL. Ao atualizar essa versão, alinhe o ambiente local e a CI no mesmo PR e revise o `db/schema.rb` gerado após as migrações.
 
 ```sh
 bundle install
