@@ -1,0 +1,23 @@
+<% content_for :title, "Ranking comercial · Smart Imob" %>
+<% content_for :main_class, "company-ranking-page#{" company-ranking-screen" if params[:screen]}" %>
+<section class="company-ranking" data-controller="ranking-refresh" data-ranking-refresh-period-value="30000">
+  <header class="company-ranking-header">
+    <div><p class="ranking-eyebrow">Maison Imobiliária</p><h1>Ranking comercial</h1><p>Resultados da equipe · <%= @rankings.period_label %></p></div>
+    <%= link_to "Modo tela", rankings_path(period: params[:period], screen: 1), class: "action-link", data: { turbo: false } %>
+  </header>
+
+  <nav class="dashboard-period ranking-period" aria-label="Período do ranking">
+    <% CompanyRankings::PERIODS.each do |key, label| %>
+      <%= link_to label, rankings_path(period: key, screen: params[:screen]), aria: { current: @rankings.period == key ? "page" : nil } %>
+    <% end %>
+  </nav>
+
+  <div class="ranking-highlights">
+    <section class="panel ranking-panel ranking-sales"><h2>🏆 Ranking de vendas</h2>
+      <% if @sales.any? %><ol><% @sales.each do |row| %><li class="ranking-row"><span class="ranking-position"><%= row[:position] %>º</span><span class="ranking-person"><strong><%= row[:name] %></strong><small><%= row[:role] %></small></span><strong class="ranking-value"><%= row[:sales] %> <%= "venda".pluralize(row[:sales]) %></strong></li><% end %></ol><% else %><p>Sem vendas registradas neste período.</p><% end %>
+    </section>
+    <section class="panel ranking-panel"><h2>Atendimentos</h2><ol><% @services.each do |row| %><li class="ranking-row"><span class="ranking-position"><%= row[:position] %>º</span><span class="ranking-person"><strong><%= row[:name] %></strong><small><%= row[:role] %></small></span><strong class="ranking-value"><%= row[:services] %></strong></li><% end %></ol><% if @services.empty? %><p>Sem atendimentos neste período.</p><% end %></section>
+  </div>
+
+  <section class="panel ranking-conversion"><h2>Conversão da equipe</h2><p>Vendas ÷ atendimentos encerrados × 100</p><div class="ranking-conversion-grid"><% @rankings.rows.sort_by { |row| row[:name].downcase }.each do |row| %><article><strong><%= row[:name] %></strong><span><%= row[:role] %></span><b><%= row[:conversion] ? "#{number_with_precision(row[:conversion], precision: 1)}%" : "—" %></b><small><%= row[:role] == "SDR" ? "Vendas não se aplicam ao perfil SDR" : "#{row[:sales]} vendas · #{row[:services]} atendimentos" %></small></article><% end %></div></section>
+</section>

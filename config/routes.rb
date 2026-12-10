@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "dashboard#show"
+  get "rankings", to: "rankings#show", as: :rankings
   get "profile-photo", to: "profile_photos#show", as: :profile_photo
   resources :shifts, only: %i[ index create ] do
     patch :finish, on: :member

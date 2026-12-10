@@ -8,6 +8,7 @@
 
     <ul class="site-nav-links">
       <li><%= section_link_to "Painel", root_path, "dashboard" %></li>
+      <li><%= section_link_to "Ranking", rankings_path, "rankings" %></li>
       <li><%= section_link_to "Leads", leads_path, %w[leads service_sessions] %></li>
       <% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
         <li><%= section_link_to "Relatórios", broker_reports_path, "broker_reports" %></li>

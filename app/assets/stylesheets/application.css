@@ -581,3 +581,30 @@ a.dashboard-card:hover span { text-decoration: underline; }
   .broker-report-exports { width: 100%; }
   .broker-report-exports .action-link { flex: 1; text-align: center; }
 }
+
+.company-ranking-page { max-width: none; min-height: calc(100vh - 5rem); background: #f7f7fb; }
+.company-ranking { max-width: 96rem; margin: 0 auto; }
+.company-ranking-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.company-ranking-header h1 { margin-bottom:.4rem; }
+.ranking-eyebrow { color:var(--maison-gold); font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin:0; }
+.ranking-period { margin-block:1rem 1.5rem; }
+.ranking-highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; }
+.ranking-panel { margin:0; padding:clamp(1.25rem,3vw,2rem); }
+.ranking-panel h2,.ranking-conversion h2 { font-size:clamp(1.3rem,2vw,1.8rem); }
+.ranking-panel ol { list-style:none; padding:0; margin:0; }
+.ranking-row { display:flex; align-items:center; gap:1rem; padding:.9rem .2rem; border-bottom:1px solid var(--maison-border); }
+.ranking-row:last-child { border-bottom:0; }
+.ranking-position { display:grid; place-items:center; width:2.7rem; height:2.7rem; flex:none; border-radius:50%; background:var(--maison-tint); color:var(--maison-navy); font-size:1.2rem; font-weight:800; }
+.ranking-sales .ranking-row:first-child .ranking-position { background:var(--maison-gold); }
+.ranking-person { display:grid; gap:.15rem; flex:1; }
+.ranking-person small,.ranking-conversion-grid article span,.ranking-conversion-grid article small { color:var(--maison-muted); }
+.ranking-value { color:var(--maison-navy); font-size:1.15rem; }
+.ranking-conversion { margin-top:1.25rem; }
+.ranking-conversion-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); gap:.75rem; }
+.ranking-conversion-grid article { display:grid; gap:.25rem; padding:1rem; border:1px solid var(--maison-border); border-radius:var(--maison-radius); }
+.ranking-conversion-grid article b { color:var(--maison-navy); font-size:1.8rem; }
+.ranking-conversion-grid article small { font-size:.8rem; }
+.company-ranking-screen { padding:clamp(1rem,3vw,3rem); }
+@media(max-width:48rem) { .ranking-highlights { grid-template-columns:1fr; } .company-ranking-header { align-items:flex-start; } }
+@media(min-width:70rem) {  }
+.company-ranking-screen .company-ranking-header > .action-link { display:none; }
