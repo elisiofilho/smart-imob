@@ -544,6 +544,31 @@ a.dashboard-card:hover span { text-decoration: underline; }
 .broker-report-pages {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
   gap: .75rem;
+}
+
+.broker-report-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .85rem;
+}
+
+.broker-report-exports { align-items: center; }
+.broker-report-exports .action-link { white-space: nowrap; }
+.action-link.secondary {
+  background: var(--maison-surface);
+  color: var(--maison-navy);
+  border-color: var(--maison-field-border);
+}
+.action-link.secondary:hover { background: var(--maison-tint); }
+
+.broker-report-filters { align-items: flex-end; }
+.broker-report-filters > div { min-width: 10rem; }
+.broker-report-filters input:not([type="submit"]) { margin-bottom: 0; }
+.broker-report-filters input[type="submit"] { margin-bottom: 0; }
+
+@media (max-width: 38rem) {
+  .broker-report-exports { width: 100%; }
+  .broker-report-exports .action-link { flex: 1; text-align: center; }
 }
