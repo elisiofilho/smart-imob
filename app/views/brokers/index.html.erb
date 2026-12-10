@@ -14,6 +14,15 @@
     <%= form.text_field :name, required: true %>
     <%= form.label :email, "E-mail" %>
     <%= form.email_field :email, required: true %>
+    <%= form.label :whatsapp_phone, "Telefone/WhatsApp (opcional)" %>
+    <%= form.telephone_field :whatsapp_phone, autocomplete: "tel" %>
+    <%= form.label :creci_number, "CRECI (opcional)" %>
+    <%= form.text_field :creci_number, autocomplete: "off" %>
+    <%= form.label :creci_state, "Estado do CRECI" %>
+    <%= form.select :creci_state, User::BRAZILIAN_STATES.map { |code, state| [ "#{state} (#{code})", code ] },
+          { include_blank: "Selecione" } %>
+    <%= form.label :started_on, "Data de início na imobiliária (opcional)" %>
+    <%= form.date_field :started_on %>
     <%= form.label :password, "Senha inicial (mínimo de 12 caracteres)" %>
     <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password" %>
     <%= form.label :profile_photo, "Foto do corretor (opcional)" %>

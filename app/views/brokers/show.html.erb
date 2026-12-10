@@ -21,6 +21,9 @@
   <h2>Dados do corretor</h2>
   <dl class="resource-facts">
     <div><dt>E-mail</dt><dd><%= @broker.email %></dd></div>
+    <div><dt>Telefone/WhatsApp</dt><dd><%= @broker.whatsapp_phone.presence || "Não informado" %></dd></div>
+    <div><dt>CRECI</dt><dd><%= [ @broker.creci_number, @broker.creci_state ].compact_blank.join(" / ").presence || "Não informado" %></dd></div>
+    <div><dt>Data de início</dt><dd><%= @broker.started_on ? l(@broker.started_on, format: :calendar) : "Não informada" %></dd></div>
     <div><dt>Cadastrado em</dt><dd><%= l(@broker.created_at, format: :operational) %></dd></div>
   </dl>
 </section>

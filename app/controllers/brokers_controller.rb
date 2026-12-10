@@ -12,7 +12,8 @@ class BrokersController < ApplicationController
   end
 
   def create
-    @broker = User.new(params.expect(user: [ :name, :email, :password, :profile_photo ]))
+    @broker = User.new(params.expect(user: [ :name, :email, :password, :profile_photo, :whatsapp_phone,
+      :creci_number, :creci_state, :started_on ]))
     @broker.role = :broker
 
     if @broker.save
@@ -31,7 +32,8 @@ class BrokersController < ApplicationController
 
   def update
     @broker = User.broker.find(params[:id])
-    attributes = params.expect(user: [ :name, :email, :password, :profile_photo ]).to_h
+    attributes = params.expect(user: [ :name, :email, :password, :profile_photo, :whatsapp_phone,
+      :creci_number, :creci_state, :started_on ]).to_h
     password_changed = attributes["password"].present?
     attributes.delete("password") unless password_changed
     attributes["session_version"] = @broker.session_version + 1 if password_changed
