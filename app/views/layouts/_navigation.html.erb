@@ -8,7 +8,10 @@
 
     <ul class="site-nav-links">
       <li><%= section_link_to "Painel", root_path, "dashboard" %></li>
-      <li><%= section_link_to "Carteira de leads", leads_path, %w[leads service_sessions] %></li>
+      <li><%= section_link_to "Leads", leads_path, %w[leads service_sessions] %></li>
+      <% if current_user.manager? %>
+        <li><%= section_link_to "Relatórios", broker_reports_path, "broker_reports" %></li>
+      <% end %>
       <li><%= section_link_to "Empreendimentos", developments_path, "developments" %></li>
       <li><%= section_link_to "Wiki", wiki_articles_path, "wiki_articles" %></li>
       <% if current_user.broker? %>
@@ -16,7 +19,6 @@
       <% end %>
       <% if current_user.manager? %>
         <li><%= section_link_to "Corretores", brokers_path, "brokers" %></li>
-        <li><%= section_link_to "Relatórios", broker_reports_path, "broker_reports" %></li>
       <% end %>
     </ul>
 
