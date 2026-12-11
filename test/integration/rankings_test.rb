@@ -8,11 +8,12 @@ class RankingsTest < ActionDispatch::IntegrationTest
     post session_path, params: { email: "ranking@example.test", password: PASSWORD }
     get rankings_path
     assert_response :success
-    assert_select "h1", "Ranking comercial"
+    assert_select "h1", "Ranking Comercial"
+    assert_select "a", "Hoje"
     assert_select "a", "Este mês"
     assert_select "a", "Esta semana"
     assert_select "a", "Todo o histórico"
-    %w[week all].each do |period|
+    %w[day week month all].each do |period|
       get rankings_path(period: period)
       assert_response :success
     end
@@ -40,6 +41,10 @@ class RankingsTest < ActionDispatch::IntegrationTest
       assert_equal "Broker 3", result.sales_ranking.first[:name]
       assert_equal 100.0, result.rows.find { |row| row[:name] == "Broker 0" }[:conversion]
       assert_equal 3, result.sales_ranking.length
+
+      daily = CompanyRankings.new(period: "day")
+      assert_equal Time.current.beginning_of_day, daily.from
+      assert_equal 3, daily.sales_ranking.length
     end
   end
 

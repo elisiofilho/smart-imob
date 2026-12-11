@@ -1,5 +1,5 @@
 class CompanyRankings
-  PERIODS = { "month" => "Este mês", "week" => "Esta semana", "all" => "Todo o histórico" }.freeze
+  PERIODS = { "day" => "Hoje", "week" => "Esta semana", "month" => "Este mês", "all" => "Todo o histórico" }.freeze
 
   attr_reader :period, :from, :as_of, :rows
 
@@ -7,6 +7,7 @@ class CompanyRankings
     @period = PERIODS.key?(period) ? period : "month"
     @as_of = as_of
     @from = case @period
+    when "day" then as_of.beginning_of_day
     when "month" then as_of.beginning_of_month
     when "week" then as_of.beginning_of_week
     end
