@@ -20,6 +20,14 @@ class Lead < ApplicationRecord
     "no_progress" => "Sem evolução"
   }.freeze
 
+  NO_PROGRESS_REASONS = {
+    "unanswered_calls" => "Cliente não atendeu as ligações (convencional/whatsapp)",
+    "unanswered_messages" => "Cliente não respondeu as mensagens",
+    "stopped_responding" => "Cliente parou de responder",
+    "chose_another_agency" => "Cliente optou por outra imobiliária",
+    "unfavorable_conditions" => "Condições comerciais não favoráveis"
+  }.freeze
+
   STAGE_ALIASES = {
     "received" => "attempted_contact",
     "negotiation" => "proposal_sent",
@@ -126,10 +134,17 @@ class Lead < ApplicationRecord
     end
   end
 
-  def change_stage!(actor, new_stage, occurred_at)
+  def change_stage!(actor, new_stage, occurred_at, no_progress_reason: nil)
     move_as(actor) do
-      return if stage == new_stage
+      return if stage == new_stage && new_stage != "no_progress"
       invalid_movement!("O SDR deve transferir o lead ao corretor antes de registrar uma venda realizada.") if actor.sdr? && new_stage == "won"
+      if new_stage == "no_progress" && !NO_PROGRESS_REASONS.key?(no_progress_reason)
+        invalid_movement!("Informe o motivo da não evolução.")
+      end
+      if stage == new_stage
+        latest_reason = lead_events.where(kind: "stage_changed").order(id: :desc).first&.details&.[]("no_progress_reason")
+        return if latest_reason == NO_PROGRESS_REASONS.fetch(no_progress_reason)
+      end
 
       validate_event_time!(occurred_at)
       last_change = lead_events.where(kind: "stage_changed").maximum(:occurred_at)
@@ -139,7 +154,9 @@ class Lead < ApplicationRecord
 
       previous = stage
       update!(stage: new_stage)
-      record_event!("stage_changed", actor, occurred_at: occurred_at, details: { from: previous, to: stage })
+      details = { from: previous, to: stage }
+      details[:no_progress_reason] = NO_PROGRESS_REASONS.fetch(no_progress_reason) if new_stage == "no_progress"
+      record_event!("stage_changed", actor, occurred_at: occurred_at, details: details)
     end
   end
 

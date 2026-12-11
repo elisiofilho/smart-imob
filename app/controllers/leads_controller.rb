@@ -45,6 +45,9 @@ class LeadsController < ApplicationController
     @events = @lead.lead_events.includes(:actor, :assignee).order(occurred_at: :desc, id: :desc).to_a
     @first_contact = @events.find { |event| event.kind == "first_contact" }
     @follow_up_event = @events.select { |event| event.kind == "follow_up_scheduled" }.max_by(&:id)
+    @no_progress_reason = @events.find do |event|
+      event.kind == "stage_changed" && event.details["to"] == "no_progress" && event.details["no_progress_reason"].present?
+    end&.details&.fetch("no_progress_reason", nil)
   end
 
   def new
@@ -96,7 +99,8 @@ class LeadsController < ApplicationController
   end
 
   def change_stage
-    @lead.change_stage!(current_user, params[:stage].to_s, local_time(params[:occurred_at]))
+    @lead.change_stage!(current_user, params[:stage].to_s, local_time(params[:occurred_at]),
+      no_progress_reason: params[:no_progress_reason].presence)
     redirect_to @lead, notice: "Etapa atualizada.", status: :see_other
   end
 
