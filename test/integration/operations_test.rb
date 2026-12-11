@@ -82,7 +82,7 @@ class OperationsTest < ActionDispatch::IntegrationTest
       patch finish_lead_service_session_path(lead, current), params: { outcome: "completed" }
       assert_equal 180_000, current.reload.active_milliseconds
       assert current.ended_at?
-      assert_equal "received", lead.reload.stage
+      assert_equal "attempted_contact", lead.reload.stage
 
       post first_contact_lead_path(lead)
       %w[visit_scheduled conversation visit_scheduled].each do |stage|

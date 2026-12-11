@@ -26,7 +26,7 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     click_on "Registrar lead"
 
     assert_selector ".lead-header h1", text: "Pessoa Fictícia"
-    assert_selector ".lead-stage", text: "Aguardando contato"
+    assert_selector ".lead-stage", text: "Tentativa de contato"
     assert_selector "h2", text: "Histórico comercial"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=,
       page.evaluate_script("document.documentElement.clientWidth")

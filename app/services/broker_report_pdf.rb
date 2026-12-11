@@ -42,7 +42,7 @@ class BrokerReportPdf
     draw_cards([
       [ "Leads recebidos", @metrics.opportunities ],
       [ "Primeiros contatos", count("first_contact") ],
-      [ "Vendas fechadas", @stages.fetch("won", 0) ],
+      [ "Vendas realizadas", @stages.fetch("won", 0) ],
       [ "Conversão em vendas", conversion ]
     ])
     @pdf.move_down 8
@@ -53,7 +53,7 @@ class BrokerReportPdf
     @pdf.text "Leads por etapa alcançada", size: 17, style: :bold
     @pdf.move_down 9
     stages = Lead::STAGES.map { |stage, label| [ label, @stages.fetch(stage, 0) ] }
-    draw_chart(stages, ACCENT)
+    draw_stage_chart(stages, ACCENT)
     @pdf.move_down 5
     @pdf.text "Cada lead conta uma vez por etapa, conforme o responsável na data da movimentação (horário de Maceió).",
       size: 9, color: MUTED
@@ -128,6 +128,33 @@ class BrokerReportPdf
       @pdf.text_box value.to_s, at: [ 172 + bar_width, top ], width: 36, height: 15, size: 10, align: :right
       @pdf.move_down 17
     end
+  end
+
+  def draw_stage_chart(rows, color)
+    gap = 18
+    column_width = (@pdf.bounds.width - gap) / 2
+    label_width = 94
+    count_width = 24
+    bar_width = column_width - label_width - count_width - 10
+    max = [ rows.map(&:last).max, 1 ].max
+    row_count = (rows.length / 2.0).ceil
+
+    rows.each_with_index do |(label, value), index|
+      column = index / row_count
+      row = index % row_count
+      left = column * (column_width + gap)
+      top = @pdf.cursor - row * 13
+      @pdf.text_box label, at: [ left, top ], width: label_width, height: 12, size: 8, overflow: :shrink_to_fit
+      @pdf.fill_color SURFACE
+      @pdf.fill_rectangle [ left + label_width + 3, top - 2 ], bar_width, 6
+      if value.positive?
+        @pdf.fill_color color
+        @pdf.fill_rectangle [ left + label_width + 3, top - 2 ], bar_width * value.fdiv(max), 6
+      end
+      @pdf.fill_color NAVY
+      @pdf.text_box value.to_s, at: [ left + label_width + bar_width + 6, top ], width: count_width, height: 12, size: 8, align: :right
+    end
+    @pdf.move_down(row_count * 13)
   end
 
   def date(value)

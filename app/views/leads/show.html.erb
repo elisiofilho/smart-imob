@@ -47,10 +47,16 @@
   <div class="lead-forms">
     <section class="panel">
       <h2>Etapa comercial</h2>
-      <%= form_with url: change_stage_lead_path(@lead), method: :patch do |form| %>
+      <%= form_with url: change_stage_lead_path(@lead), method: :patch, data: { controller: "lead-stage" } do |form| %>
         <%= form.label :stage, "Etapa" %>
         <% stages = current_user.sdr? ? Lead::STAGES.except("won") : Lead::STAGES %>
-        <%= form.select :stage, stages.invert.to_a, selected: @lead.stage %>
+        <%= form.select :stage, stages.invert.to_a, { selected: @lead.stage }, data: { lead_stage_target: "select", action: "change->lead-stage#toggleReason" } %>
+        <div class="lead-stage-reason" data-lead-stage-target="reason" <%= "hidden" unless @lead.stage == "no_progress" %>>
+          <%= form.label :no_progress_reason, "Motivo da não evolução" %>
+          <%= form.select :no_progress_reason, Lead::NO_PROGRESS_REASONS.invert.to_a,
+            { include_blank: "Selecione o motivo", selected: Lead::NO_PROGRESS_REASONS.key(@no_progress_reason) },
+            required: @lead.stage == "no_progress", disabled: @lead.stage != "no_progress" %>
+        </div>
         <details class="lead-time">
           <summary>Informar outro horário</summary>
           <%= form.label :occurred_at, "Horário da mudança em Maceió", for: "stage_at" %>

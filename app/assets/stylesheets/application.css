@@ -246,6 +246,9 @@ th:last-child { width: 19%; }
 
 .lead-forms input[type="submit"], .lead-forms button { width: 100%; }
 
+.lead-stage-reason { margin-top: .85rem; }
+.lead-stage-reason[hidden] { display: none; }
+
 .lead-time { margin-bottom: .85rem; }
 .lead-time summary { cursor: pointer; }
 .lead-time[open] summary { margin-bottom: .6rem; }

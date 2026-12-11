@@ -48,7 +48,13 @@ class BrokerReportsController < ApplicationController
 
   def load_totals
     @summary = @events.group(:kind).count
-    stage = Arel.sql("CASE WHEN kind = 'registered' THEN 'received' ELSE details->>'to' END")
+    aliases = Lead::STAGE_ALIASES.map do |legacy, canonical|
+      "WHEN '#{legacy}' THEN '#{canonical}'"
+    end.join(" ")
+    stage = Arel.sql(<<~SQL.squish)
+      CASE WHEN kind = 'registered' THEN 'attempted_contact'
+      ELSE CASE details->>'to' #{aliases} ELSE details->>'to' END END
+    SQL
     @stages = @events.where(kind: %w[ registered stage_changed ]).group(stage).distinct.count(:lead_id)
   end
 
