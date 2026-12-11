@@ -2,7 +2,7 @@
 <% content_for :main_class, "company-ranking-page#{" company-ranking-screen" if params[:screen]}" %>
 <section class="company-ranking" data-controller="ranking-refresh" data-ranking-refresh-period-value="30000">
   <header class="company-ranking-header">
-    <div><p class="ranking-eyebrow">Maison Imobiliária</p><h1>Ranking comercial</h1><p>Resultados da equipe · <%= @rankings.period_label %></p></div>
+    <div><p class="ranking-eyebrow">Maison Imobiliária</p><h1>Ranking Comercial</h1><p>Resultados da equipe · <%= @rankings.period_label %></p></div>
     <%= link_to "Modo tela", rankings_path(period: params[:period], screen: 1), class: "action-link", data: { turbo: false } %>
   </header>
 
