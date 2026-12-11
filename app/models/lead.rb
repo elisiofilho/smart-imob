@@ -1,13 +1,33 @@
 class Lead < ApplicationRecord
   STAGES = {
-    "received" => "Aguardando contato",
+    "attempted_contact" => "Tentativa de contato",
     "conversation" => "Em conversa",
+    "documentation_received" => "Documentação recebida",
     "documentation_sent" => "Documentação enviada",
+    "documentation_pending" => "Documentação com pendência",
+    "client_approved" => "Cliente aprovado",
+    "client_conditioned" => "Cliente condicionado",
+    "bacen_scr" => "Bacen/SCR",
+    "spc_serasa" => "SPC/SERASA",
     "visit_scheduled" => "Visita agendada",
     "visit_completed" => "Visita realizada",
     "proposal_sent" => "Proposta enviada",
+    "proposal_signed" => "Proposta assinada",
+    "compliance_sent" => "Conformidade enviada",
+    "compliance_signed" => "Conformidade assinada",
+    "awaiting_bank_signature" => "Aguardando assinatura banco",
+    "won" => "Venda realizada",
+    "no_progress" => "Sem evolução"
+  }.freeze
+
+  STAGE_ALIASES = {
+    "received" => "attempted_contact",
+    "negotiation" => "proposal_sent",
+    "lost" => "no_progress"
+  }.freeze
+  LEGACY_STAGES = {
+    "received" => "Aguardando contato",
     "negotiation" => "Em negociação",
-    "won" => "Venda fechada",
     "lost" => "Perdido"
   }.freeze
 
@@ -45,7 +65,7 @@ class Lead < ApplicationRecord
       where(assignee: user)
     end
   }
-  scope :open_opportunities, -> { where.not(stage: %w[ won lost ]) }
+  scope :open_opportunities, -> { where.not(stage: %w[ won no_progress ]) }
 
   scope :follow_ups_due, -> { open_opportunities.where(next_action_on: ..Date.current) }
   scope :assigned_opportunities, -> { open_opportunities.where.not(assignee_id: nil) }
@@ -109,7 +129,7 @@ class Lead < ApplicationRecord
   def change_stage!(actor, new_stage, occurred_at)
     move_as(actor) do
       return if stage == new_stage
-      invalid_movement!("O SDR deve transferir o lead ao corretor antes de registrar uma venda fechada.") if actor.sdr? && new_stage == "won"
+      invalid_movement!("O SDR deve transferir o lead ao corretor antes de registrar uma venda realizada.") if actor.sdr? && new_stage == "won"
 
       validate_event_time!(occurred_at)
       last_change = lead_events.where(kind: "stage_changed").maximum(:occurred_at)

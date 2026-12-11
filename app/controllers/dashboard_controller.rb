@@ -5,7 +5,7 @@ class DashboardController < ApplicationController
     "visit_scheduled" => "Visitas agendadas",
     "visit_completed" => "Visitas realizadas",
     "proposal_sent" => "Propostas enviadas",
-    "won" => "Vendas fechadas"
+    "won" => "Vendas realizadas"
   }.freeze
 
   def show
