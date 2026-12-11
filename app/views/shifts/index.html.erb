@@ -1,38 +1,103 @@
-<% content_for :title, "Plantões · Smart Imob" %>
-<h1><%= current_user.admin? || current_user.supervisor? || current_user.manager? ? "Plantões da equipe" : "Meus plantões" %></h1>
+<% management_view = current_user.admin? || current_user.supervisor? || current_user.manager? %>
+<% content_for :title, "Plantão · Smart Imob" %>
+<h1><%= management_view ? "Plantões da equipe" : "Meu plantão" %></h1>
 
 <% if current_user.broker? || current_user.sdr? %>
-  <section class="panel">
+  <section class="panel shift-start-panel">
     <% if @open_shift %>
-      <h2>Plantão em andamento</h2>
-      <p><%= Shift::MODES.fetch(@open_shift.mode) %> · Início <%= l(@open_shift.started_at, format: :operational) %></p>
+      <div>
+        <p class="eyebrow">Plantão em andamento</p>
+        <h2><%= Shift::MODES.fetch(@open_shift.mode) %></h2>
+        <p>Iniciado <%= l(@open_shift.started_at, format: :operational) %></p>
+      </div>
       <% if @current_service %>
-        <p><%= link_to "Voltar ao atendimento em aberto", lead_path(@current_service.lead_id) %></p>
+        <%= link_to "Voltar ao atendimento em aberto", lead_path(@current_service.lead_id), class: "button" %>
       <% else %>
         <%= button_to "Encerrar plantão", finish_shift_path(@open_shift), method: :patch %>
       <% end %>
     <% else %>
-      <h2>Iniciar plantão</h2>
-      <%= form_with url: shifts_path do |form| %>
-        <%= form.label :mode, "Tipo de plantão" %>
-        <%= form.select :mode, Shift::MODES.invert.to_a, { include_blank: "Selecione o tipo" }, required: true %>
+      <div>
+        <p class="eyebrow">Disponibilidade</p>
+        <h2>Inicie seu plantão</h2>
+        <p>Registre onde você está atendendo para começar a trabalhar seus leads.</p>
+      </div>
+      <%= form_with url: shifts_path, class: "shift-start-form" do |form| %>
+        <%= form.label :mode, "Modalidade" %>
+        <%= form.select :mode, Shift::MODES.invert.to_a, { include_blank: "Selecione a modalidade" }, required: true %>
         <%= form.submit "Iniciar plantão" %>
       <% end %>
     <% end %>
   </section>
 <% end %>
 
-<section class="panel">
-  <h2>Plantões recentes</h2>
+<section class="panel" aria-labelledby="shift-summary-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow"><%= management_view ? "Visão geral" : "Seu desempenho" %></p>
+      <h2 id="shift-summary-title"><%= management_view ? "Resumo por usuário" : "Resumo dos plantões" %></h2>
+    </div>
+    <span class="muted-copy">Desde o início do histórico</span>
+  </div>
+
+  <% if management_view %>
+    <% if @shift_summaries.empty? %>
+      <p>Nenhum corretor ou SDR cadastrado.</p>
+    <% else %>
+      <div class="shift-summary-table">
+        <table>
+          <thead>
+            <tr><th>Usuário</th><th>Plantões</th><th>Horas concluídas</th><th>Atendimentos</th><th>Agora</th></tr>
+          </thead>
+          <tbody>
+            <% @shift_summaries.each do |summary| %>
+              <tr>
+                <th scope="row"><%= summary[:user].name %><small><%= User::ROLES.fetch(summary[:user].role) %></small></th>
+                <td><%= summary[:shift_count] %></td>
+                <td><%= number_with_precision(summary[:completed_hours], precision: 1, strip_insignificant_zeros: true) %> h</td>
+                <td><%= summary[:service_count] %></td>
+                <td>
+                  <% if summary[:open_shift] %>
+                    <span class="shift-status shift-status--open"><%= Shift::MODES.fetch(summary[:open_shift].mode) %></span>
+                  <% else %>
+                    <span class="shift-status">Fora do plantão</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  <% elsif (summary = @shift_summaries.first) %>
+    <div class="shift-stat-grid">
+      <article><span>Plantões registrados</span><strong><%= summary[:shift_count] %></strong></article>
+      <article><span>Horas concluídas</span><strong><%= number_with_precision(summary[:completed_hours], precision: 1, strip_insignificant_zeros: true) %> h</strong></article>
+      <article><span>Atendimentos iniciados</span><strong><%= summary[:service_count] %></strong></article>
+    </div>
+  <% end %>
+</section>
+
+<section class="panel" aria-labelledby="shift-history-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Atividade recente</p>
+      <h2 id="shift-history-title">Histórico de plantões</h2>
+    </div>
+    <span class="muted-copy">Últimos <%= @recent_shifts.size %></span>
+  </div>
   <% if @recent_shifts.empty? %>
     <p>Nenhum plantão registrado.</p>
   <% else %>
-    <ul class="operation-list">
+    <ul class="operation-list shift-history-list">
       <% @recent_shifts.each do |shift| %>
         <li>
-          <strong><%= "#{shift.broker.name} · " if current_user.admin? || current_user.supervisor? || current_user.manager? %><%= Shift::MODES.fetch(shift.mode) %></strong>
-          <span>Início <%= l(shift.started_at, format: :operational) %></span>
-          <span><%= shift.ended_at ? "Encerrado em #{l(shift.ended_at, format: :operational)}" : "Em andamento" %></span>
+          <div class="shift-history-main">
+            <strong><%= "#{shift.broker.name} · " if management_view %><%= Shift::MODES.fetch(shift.mode) %></strong>
+            <span>Iniciado <%= l(shift.started_at, format: :operational) %></span>
+          </div>
+          <span class="shift-status <%= "shift-status--open" unless shift.ended_at %>">
+            <%= shift.ended_at ? "Encerrado #{l(shift.ended_at, format: :operational)}" : "Em andamento" %>
+          </span>
         </li>
       <% end %>
     </ul>
