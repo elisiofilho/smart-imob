@@ -92,6 +92,8 @@ class CatalogAndWikiTest < ActionDispatch::IntegrationTest
     assert_select "dd a[href='https://example.test/mapa'][target='_blank']", "Abrir localização"
     assert_select "dd", "Construtora Mirante"
     assert_select "dd", "Apartamento"
+    assert_includes Development::TYPES, "Lote"
+    assert_not_includes Development::TYPES, "Terreno"
     assert_select "dd", "10/03/2028"
     patch development_path(item), params: { development: { name: "Alteração proibida" } }
     assert_response :forbidden
