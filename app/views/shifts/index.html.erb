@@ -36,8 +36,14 @@
       <p class="eyebrow"><%= management_view ? "Visão geral" : "Seu desempenho" %></p>
       <h2 id="shift-summary-title"><%= management_view ? "Resumo por usuário" : "Resumo dos plantões" %></h2>
     </div>
-    <span class="muted-copy">Desde o início do histórico</span>
+    <span class="muted-copy"><%= @period_label %></span>
   </div>
+
+  <nav class="dashboard-period shift-period" aria-label="Período do resumo de plantões">
+    <% ShiftsController::PERIODS.each do |key, label| %>
+      <%= link_to label, shifts_path(period: key), aria: { current: @period == key ? "page" : nil } %>
+    <% end %>
+  </nav>
 
   <% if management_view %>
     <% if @shift_summaries.empty? %>

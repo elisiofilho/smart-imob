@@ -302,6 +302,7 @@ th:last-child { width: 19%; }
 .eyebrow { color: var(--maison-muted); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .muted-copy { color: var(--maison-muted); font-size: .9rem; }
 .shift-summary-table { overflow-x: auto; }
+.shift-period { margin: 0 0 1rem; }
 .shift-summary-table table { min-width: 43rem; table-layout: auto; }
 .shift-summary-table th:nth-child(2), .shift-summary-table th:last-child { width: auto; }
 .shift-summary-table tbody th { min-width: 9rem; }
