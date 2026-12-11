@@ -15,7 +15,7 @@ class LeadPortfolioSystemTest < ActionDispatch::SystemTestCase
     assert_selector ".site-nav .brand img"
     assert_selector ".site-nav [aria-current='page']", text: "Painel"
     within("nav") { click_on "Plantão" }
-    select "Remoto", from: "Tipo de plantão"
+    select "Remoto", from: "Modalidade"
     click_on "Iniciar plantão"
     assert_text "Plantão iniciado."
     click_on "Leads"
