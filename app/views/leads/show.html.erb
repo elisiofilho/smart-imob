@@ -27,6 +27,11 @@
           <dt>Empreendimento</dt><dd><%= @lead.development_name %></dd>
         </div>
       <% end %>
+      <% if @lead.interest_type.present? %>
+        <div>
+          <dt>Empreendimento de interesse</dt><dd><%= @lead.interest_type %></dd>
+        </div>
+      <% end %>
       <div>
         <dt>Próxima ação</dt>
         <dd>

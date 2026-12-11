@@ -55,12 +55,11 @@ class LeadsController < ApplicationController
   end
 
   def create
-    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :received_at, :assignee_id, :team_id ])
-    @lead = Lead.new(details.except(:received_at, :assignee_id, :team_id, :development_id))
+    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :interest_type, :received_at, :assignee_id ])
+    @lead = Lead.new(details.except(:received_at, :assignee_id, :development_id))
     if current_user.admin? || current_user.supervisor?
-      @lead.team = Team.find_by(id: details[:team_id]) if details[:team_id].present?
-      @lead.assignee = selected_broker(details[:assignee_id], team: @lead.team) if details[:assignee_id].present?
-      @lead.team = @lead.assignee.team if @lead.assignee
+      @lead.assignee = selected_broker(details[:assignee_id]) if details[:assignee_id].present?
+      @lead.team = @lead.assignee&.team
     else
       @lead.team = current_user.team
     end

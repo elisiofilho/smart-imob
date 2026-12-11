@@ -7,7 +7,7 @@ class Development < ApplicationRecord
 
   has_many_attached :photos
 
-  TYPES = %w[ Casa Apartamento Terreno ].freeze
+  TYPES = %w[ Casa Apartamento Lote ].freeze
   PRICE_RANGES = [
     "Até R$ 250 mil",
     "Mais de R$ 250 mil até R$ 500 mil",

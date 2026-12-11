@@ -27,6 +27,7 @@ class Lead < ApplicationRecord
     "chose_another_agency" => "Cliente optou por outra imobiliária",
     "unfavorable_conditions" => "Condições comerciais não favoráveis"
   }.freeze
+  INTEREST_TYPES = %w[ Casa Apartamento Lote ].freeze
 
   STAGE_ALIASES = {
     "received" => "attempted_contact",
@@ -58,6 +59,7 @@ class Lead < ApplicationRecord
 
   validates :name, :phone, :received_at, presence: true
   validates :stage, inclusion: { in: STAGES.keys }
+  validates :interest_type, inclusion: { in: INTEREST_TYPES }, allow_blank: true
   validates :next_action, inclusion: { in: ACTIONS.keys }, allow_nil: true
   validates :next_action_on, presence: true, if: :next_action
   validates :next_action, presence: true, if: :next_action_on

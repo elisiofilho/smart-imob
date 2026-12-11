@@ -72,6 +72,24 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "lead registration derives the team from the responsible user and does not offer team selection" do
+    supervisor = create_test_user!(name: "Supervisora", email: "supervisor@example.test", role: :supervisor, password: PASSWORD)
+    sign_in(supervisor)
+
+    get new_lead_path
+    assert_response :success
+    assert_select "select[name='lead[team_id]']", count: 0
+    assert_select "label", text: "Responsável"
+
+    assert_difference "Lead.count" do
+      post leads_path, params: { lead: { name: "Lead do time", phone: "82988887777", assignee_id: @broker.id,
+                                        team_id: @other.team_id } }
+    end
+    lead = Lead.find_by!(name: "Lead do time")
+    assert_equal @broker, lead.assignee
+    assert_equal @broker.team, lead.team
+  end
+
   private
 
   def sign_in(user)
