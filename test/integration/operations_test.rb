@@ -32,7 +32,7 @@ class OperationsTest < ActionDispatch::IntegrationTest
       get root_path(period: "month")
       assert_response :success
       assert_select ".dashboard-list-heading strong", "2 de 2"
-      assert_select "li", /Ana.*In loco/
+      assert_select "li", /Ana.*Na imobiliária/
       assert_select "li", /Bia.*Remoto/
       post shifts_path, params: { mode: "remote" }
       assert_response :forbidden

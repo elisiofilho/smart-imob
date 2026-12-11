@@ -1,5 +1,9 @@
 class Shift < ApplicationRecord
-  MODES = { "on_site" => "In loco", "remote" => "Remoto" }.freeze
+  MODES = {
+    "on_site" => "Na imobiliária",
+    "external" => "Externo (Plantão de vendas)",
+    "remote" => "Remoto"
+  }.freeze
 
   belongs_to :broker, class_name: "User"
   has_many :service_sessions

@@ -16,7 +16,7 @@
       <li><%= section_link_to "Empreendimentos", developments_path, "developments" %></li>
       <li><%= section_link_to "Wiki", wiki_articles_path, "wiki_articles" %></li>
       <% if current_user.broker? || current_user.sdr? || current_user.manager? || current_user.supervisor? || current_user.admin? %>
-        <li><%= section_link_to "Plantões", shifts_path, "shifts" %></li>
+        <li><%= section_link_to "Plantão", shifts_path, "shifts" %></li>
       <% end %>
       <% if current_user.admin? %>
         <li><%= section_link_to "Usuários", brokers_path, "brokers" %></li>
