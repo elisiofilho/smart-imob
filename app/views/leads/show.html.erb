@@ -17,6 +17,11 @@
       <div>
         <dt>Telefone</dt><dd><%= @lead.phone %></dd>
       </div>
+      <% if @first_contact %>
+        <div>
+          <dt>Primeiro contato</dt><dd><%= l(@first_contact.occurred_at, format: :operational) %></dd>
+        </div>
+      <% end %>
       <% if @lead.development %>
         <div>
           <dt>Empreendimento do catálogo</dt><dd><%= link_to @lead.development.name, @lead.development %></dd>
@@ -43,6 +48,33 @@
         </dd>
       </div>
     </dl>
+    <% if (current_user.admin? || current_user.supervisor? || current_user.manager?) ||
+        (@developments.any? && (current_user.admin? || current_user.supervisor? || current_user.id == @lead.assignee_id)) %>
+      <div class="lead-management">
+        <div class="lead-management-options">
+          <% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
+            <details class="lead-time">
+              <summary>Alterar responsável · <%= @lead.assignee&.name || "Sem responsável" %></summary>
+              <%= form_with url: assign_lead_path(@lead), method: :patch do |form| %>
+                <%= form.label :assignee_id, "Responsável" %>
+                <%= form.collection_select :assignee_id, @brokers, :id, :name, { include_blank: "Sem responsável", selected: @lead.assignee_id } %>
+                <%= form.submit "Salvar responsável" %>
+              <% end %>
+            </details>
+          <% end %>
+          <% if @developments.any? && (current_user.admin? || current_user.supervisor? || current_user.id == @lead.assignee_id) %>
+            <details class="lead-time">
+              <summary>Vincular empreendimento do catálogo</summary>
+              <%= form_with model: @lead, url: link_development_lead_path(@lead), method: :patch do |form| %>
+                <%= form.label :development_id, "Empreendimento do catálogo" %>
+                <%= form.collection_select :development_id, @developments, :id, :name, include_blank: "Sem vínculo" %>
+                <%= form.submit "Salvar vínculo" %>
+              <% end %>
+            </details>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
     <p class="record-footer">
       Registrado em <time datetime="<%= @lead.created_at.iso8601 %>"><%= l(@lead.created_at, format: :operational) %></time>
     </p>
@@ -85,32 +117,20 @@
       <% end %>
     </section>
 
-    <section class="panel">
-      <h2>Primeiro contato</h2>
-      <% if @first_contact %>
-        <p class="lead-contact-status"><strong>Registrado</strong> <%= l(@first_contact.occurred_at, format: :operational) %></p>
-      <% else %>
+    <% unless @first_contact %>
+      <section class="panel lead-first-contact">
+        <h2>Primeiro contato</h2>
         <%= form_with url: first_contact_lead_path(@lead) do |form| %>
           <details class="lead-time">
             <summary>Informar outro horário</summary>
-            <%= form.label :occurred_at, "Horário do contato em Maceió", for: "contact_at" %>
+            <%= form.label :occurred_at, "Horário do contato", for: "contact_at" %>
             <%= form.datetime_local_field :occurred_at, id: "contact_at" %>
           </details>
           <%= form.submit "Registrar primeiro contato" %>
         <% end %>
-      <% end %>
-    </section>
-
-    <% if current_user.admin? || current_user.supervisor? || current_user.manager? %>
-      <section class="panel">
-        <h2>Responsável</h2>
-        <%= form_with url: assign_lead_path(@lead), method: :patch do |form| %>
-          <%= form.label :assignee_id, "Responsável" %>
-          <%= form.collection_select :assignee_id, @brokers, :id, :name, { include_blank: "Sem responsável", selected: @lead.assignee_id } %>
-          <%= form.submit "Salvar responsável" %>
-        <% end %>
       </section>
     <% end %>
+
     <% if current_user.sdr? && current_user.id == @lead.assignee_id %>
       <section class="panel">
         <h2>Transferir lead preparado</h2>
@@ -122,17 +142,6 @@
       </section>
     <% end %>
   </div>
-  <% end %>
-
-  <% if @developments.any? && (current_user.admin? || current_user.supervisor? || current_user.id == @lead.assignee_id) %>
-    <details class="panel lead-time">
-      <summary>Vincular empreendimento do catálogo</summary>
-      <%= form_with model: @lead, url: link_development_lead_path(@lead), method: :patch do |form| %>
-        <%= form.label :development_id, "Empreendimento do catálogo" %>
-        <%= form.collection_select :development_id, @developments, :id, :name, include_blank: "Sem vínculo" %>
-        <%= form.submit "Salvar vínculo" %>
-      <% end %>
-    </details>
   <% end %>
 
   <% if current_user.admin? || current_user.supervisor? || current_user.broker? || current_user.sdr? %>

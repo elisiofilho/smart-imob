@@ -62,6 +62,9 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "strong", text: "Retorno concluído"
       assert_select "strong", text: "Primeiro contato"
+      assert_select ".lead-management h2", count: 0
+      assert_select ".lead-management-options details.lead-time > summary", text: "Alterar responsável · Corretor A"
+      assert_select ".lead-management-options details.lead-time:not([open]) select[name='assignee_id']", count: 1
       patch assign_lead_path(lead), params: { assignee_id: @other.id }
       assert_redirected_to lead_path(lead)
       assert_equal @other, lead.reload.assignee
