@@ -17,6 +17,11 @@
       <div>
         <dt>Telefone</dt><dd><%= @lead.phone %></dd>
       </div>
+      <% if @lead.origin.present? %>
+        <div>
+          <dt>Origem</dt><dd><%= @lead.origin %></dd>
+        </div>
+      <% end %>
       <% if @first_contact %>
         <div>
           <dt>Primeiro contato</dt><dd><%= l(@first_contact.occurred_at, format: :operational) %></dd>

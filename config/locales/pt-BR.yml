@@ -18,6 +18,7 @@ pt-BR:
       lead:
         name: Nome
         phone: Telefone
+        origin: Origem
         received_at: Data de entrada
         assignee: Responsável
         stage: Etapa

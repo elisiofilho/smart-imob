@@ -14,6 +14,16 @@
     <%= form.text_field :name, required: true %>
     <%= form.label :phone, "Telefone" %>
     <%= form.telephone_field :phone, required: true %>
+    <div data-controller="lead-origin">
+      <%= form.label :origin, "Origem" %>
+      <%= form.select :origin, Lead::ORIGINS, { include_blank: "Selecione a origem", selected: @selected_origin },
+        data: { lead_origin_target: "select", action: "change->lead-origin#toggleOther" } %>
+      <div data-lead-origin-target="other" hidden>
+        <%= label_tag "lead_origin_details", "Qual é a origem?" %>
+        <%= text_field_tag "lead[origin_details]", @origin_details, id: "lead_origin_details",
+          placeholder: "Descreva a origem", data: { lead_origin_target: "details" } %>
+      </div>
+    </div>
     <% if @developments.any? %>
       <%= form.label :development_id, "Empreendimento do catálogo" %>
       <%= form.collection_select :development_id, @developments, :id, :name, include_blank: "Selecione um empreendimento" %>
