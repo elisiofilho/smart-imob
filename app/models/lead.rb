@@ -28,6 +28,9 @@ class Lead < ApplicationRecord
     "unfavorable_conditions" => "Condições comerciais não favoráveis"
   }.freeze
   INTEREST_TYPES = %w[ Casa Apartamento Lote ].freeze
+  ORIGINS = [ "Indicação", "Instagram", "Instagram - Campanha", "Facebook - Campanha", "Facebook", "Site",
+              "Portal imobiliário", "WhatsApp", "Plantão", "Outro" ].freeze
+  OTHER_ORIGIN = "Outro"
 
   STAGE_ALIASES = {
     "received" => "attempted_contact",

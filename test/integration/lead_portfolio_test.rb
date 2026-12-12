@@ -14,12 +14,15 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
       sign_in(@broker)
       get new_lead_path
       assert_response :success
+      assert_select "label", text: "Origem"
+      Lead::ORIGINS.each { |origin| assert_select "select[name='lead[origin]'] option", text: origin }
       assert_difference "Lead.count" do
         post leads_path, params: { lead: { name: "Pessoa fictícia", phone: "82999999999",
-                                          received_at: "2026-12-04T09:00", assignee_id: @other.id } }
+                                          origin: "Instagram - Campanha", received_at: "2026-12-04T09:00", assignee_id: @other.id } }
       end
       lead = Lead.find_by!(name: "Pessoa fictícia")
       assert_redirected_to lead_path(lead)
+      assert_equal "Instagram - Campanha", lead.origin
       assert_equal @broker, lead.assignee
       assert_equal Time.zone.local(2026, 12, 4, 9), lead.received_at
       assert_equal Time.current, lead.created_at
@@ -60,6 +63,7 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
       sign_in(@manager)
       get lead_path(lead)
       assert_response :success
+      assert_select ".lead-summary dd", text: "Instagram - Campanha"
       assert_select "strong", text: "Retorno concluído"
       assert_select "strong", text: "Primeiro contato"
       assert_select ".lead-management h2", count: 0
@@ -91,6 +95,22 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
     lead = Lead.find_by!(name: "Lead do time")
     assert_equal @broker, lead.assignee
     assert_equal @broker.team, lead.team
+  end
+
+  test "lead origin accepts custom text when other is selected" do
+    sign_in(@broker)
+    post leads_path, params: { lead: { name: "Lead de origem livre", phone: "82977776666", origin: "Outro",
+                                      origin_details: "Feira de imóveis", received_at: "" } }
+
+    lead = Lead.find_by!(name: "Lead de origem livre")
+    assert_equal "Feira de imóveis", lead.origin
+    assert_redirected_to lead_path(lead)
+
+    post leads_path, params: { lead: { name: "Lead sem detalhe", phone: "82966665555", origin: "Outro",
+                                      origin_details: "", received_at: "" } }
+    assert_response :unprocessable_entity
+    assert_select "ul.alert li", text: "Origem descreva a origem selecionada como Outro"
+    assert_not Lead.exists?(name: "Lead sem detalhe")
   end
 
   test "admin and manager can filter leads by responsible user within their access scope" do

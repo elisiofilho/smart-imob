@@ -65,8 +65,23 @@ class LeadsController < ApplicationController
   end
 
   def create
-    details = params.expect(lead: [ :name, :phone, :development_name, :development_id, :interest_type, :received_at, :assignee_id ])
-    @lead = Lead.new(details.except(:received_at, :assignee_id, :development_id))
+    details = params.expect(lead: [ :name, :phone, :origin, :origin_details, :development_name, :development_id, :interest_type, :received_at, :assignee_id ])
+    @selected_origin = details[:origin].to_s
+    @origin_details = details[:origin_details].to_s
+    @lead = Lead.new(details.except(:received_at, :assignee_id, :development_id, :origin, :origin_details))
+    unless @selected_origin.blank? || Lead::ORIGINS.include?(@selected_origin)
+      @lead.errors.add(:origin, "selecione uma origem válida")
+      return render :new, status: :unprocessable_entity
+    end
+    if @selected_origin == Lead::OTHER_ORIGIN && @origin_details.blank?
+      @lead.errors.add(:origin, "descreva a origem selecionada como Outro")
+      return render :new, status: :unprocessable_entity
+    end
+    @lead.origin = if @selected_origin == Lead::OTHER_ORIGIN
+      @origin_details.strip
+    else
+      @selected_origin.presence
+    end
     if current_user.admin? || current_user.supervisor?
       @lead.assignee = selected_broker(details[:assignee_id]) if details[:assignee_id].present?
       @lead.team = @lead.assignee&.team
