@@ -93,6 +93,47 @@ class LeadPortfolioTest < ActionDispatch::IntegrationTest
     assert_equal @broker.team, lead.team
   end
 
+  test "admin and manager can filter leads by responsible user within their access scope" do
+    admin = create_test_user!(name: "Admin", email: "admin@example.test", role: :admin, password: PASSWORD)
+    supervisor = create_test_user!(name: "Supervisora", email: "supervisor-filter@example.test", role: :supervisor, password: PASSWORD)
+    another_team = Team.create!(name: "Outro time")
+    outside_user = create_test_user!(name: "Corretora externa", email: "external@example.test", role: :broker,
+                                     team: another_team, password: PASSWORD)
+    lead_for_broker = Lead.new(name: "Lead do corretor", phone: "82911111111", assignee: @broker,
+                               team: @broker.team, received_at: Time.current)
+    lead_for_broker.register!(@broker)
+    lead_for_other_team = Lead.new(name: "Lead externo", phone: "82922222222", assignee: outside_user,
+                                   team: another_team, received_at: Time.current)
+    lead_for_other_team.register!(outside_user)
+
+    sign_in(admin)
+    get leads_path(assignee_id: outside_user.id)
+    assert_response :success
+    assert_select "select[name='assignee_id'] option", text: "Corretora externa"
+    assert_select ".lead-list h2 a", text: "Lead externo"
+    assert_select ".lead-list h2 a", text: "Lead do corretor", count: 0
+
+    sign_in(supervisor)
+    get leads_path(assignee_id: outside_user.id)
+    assert_response :success
+    assert_select ".lead-list h2 a", text: "Lead externo"
+    assert_select ".lead-list h2 a", text: "Lead do corretor", count: 0
+
+    sign_in(@manager)
+    get leads_path(assignee_id: outside_user.id)
+    assert_response :success
+    assert_select "select[name='assignee_id'] option", text: "Corretora externa", count: 0
+    assert_select ".lead-list h2 a", text: "Lead do corretor"
+    assert_select ".lead-list h2 a", text: "Lead externo", count: 0
+
+    sign_in(@broker)
+    get leads_path(assignee_id: outside_user.id)
+    assert_response :success
+    assert_select "select[name='assignee_id']", count: 0
+    assert_select ".lead-list h2 a", text: "Lead do corretor"
+    assert_select ".lead-list h2 a", text: "Lead externo", count: 0
+  end
+
   private
 
   def sign_in(user)

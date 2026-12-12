@@ -4,16 +4,28 @@
 
 <div class="lead-filters" aria-label="Filtros da carteira" role="group">
   <% { nil => "Todos", "today" => "Retornos de hoje", "overdue" => "Retornos atrasados", "awaiting_contact" => "De dias anteriores sem contato", "assigned" => "Atribuídos", "assigned_pending" => "Atribuídos sem contato", "follow_ups" => "Todos os retornos" }.each do |queue, label| %>
-    <%= link_to label, leads_path(queue: queue, registered_period: @registered_period, stage: @stage), aria: { current: @queue == queue ? "page" : nil } %>
+    <%= link_to label, leads_path(queue: queue, registered_period: @registered_period, stage: @stage, assignee_id: @assignee_id), aria: { current: @queue == queue ? "page" : nil } %>
   <% end %>
 </div>
 
+<% if @lead_users %>
+  <%= form_with url: leads_path, method: :get, class: "lead-user-filter" do |form| %>
+    <%= hidden_field_tag :queue, @queue if @queue.present? %>
+    <%= hidden_field_tag :stage, @stage if @stage.present? %>
+    <%= hidden_field_tag :registered_period, @registered_period if @registered_period.present? %>
+    <%= form.label :assignee_id, "Responsável" %>
+    <%= form.collection_select :assignee_id, @lead_users, :id, :name,
+      { include_blank: "Todos os usuários", selected: @assignee_id } %>
+    <%= form.submit "Filtrar leads" %>
+  <% end %>
+<% end %>
+
 <% if Lead::STAGES.key?(@stage) %>
-  <p>Etapa: <%= Lead::STAGES.fetch(@stage) %> · <%= link_to "Limpar etapa", leads_path(queue: @queue, registered_period: @registered_period) %></p>
+  <p>Etapa: <%= Lead::STAGES.fetch(@stage) %> · <%= link_to "Limpar etapa", leads_path(queue: @queue, registered_period: @registered_period, assignee_id: @assignee_id) %></p>
 <% end %>
 
 <% if DashboardController::PERIODS.key?(@registered_period) %>
-  <p>Registrados no período: <%= DashboardController::PERIODS.fetch(@registered_period) %> · <%= link_to "Limpar período", leads_path(queue: @queue, stage: @stage) %></p>
+  <p>Registrados no período: <%= DashboardController::PERIODS.fetch(@registered_period) %> · <%= link_to "Limpar período", leads_path(queue: @queue, stage: @stage, assignee_id: @assignee_id) %></p>
 <% end %>
 
 <% if @leads.empty? %>
