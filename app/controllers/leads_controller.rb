@@ -11,6 +11,16 @@ class LeadsController < ApplicationController
   def index
     @queue = params[:queue]
     @leads = Lead.visible_to(current_user).includes(:assignee).order(received_at: :desc, id: :desc)
+    if lead_user_filter_available?
+      @lead_users = User.where(role: %i[ broker sdr ]).order(:name)
+      @lead_users = @lead_users.where(team: current_user.managed_team) if current_user.manager?
+      @assignee_id = params[:assignee_id].presence
+      if @assignee_id && (selected_user = @lead_users.find_by(id: @assignee_id))
+        @leads = @leads.where(assignee: selected_user)
+      else
+        @assignee_id = nil
+      end
+    end
     @stage = params[:stage]
     @leads = @leads.where(stage: @stage) if Lead::STAGES.key?(@stage)
     @registered_period = params[:registered_period]
@@ -115,6 +125,10 @@ class LeadsController < ApplicationController
   end
 
   private
+
+  def lead_user_filter_available?
+    current_user.admin? || current_user.supervisor? || current_user.manager?
+  end
 
   def load_lead
     @lead = Lead.visible_to(current_user).find(params[:id])

@@ -178,6 +178,16 @@ th:last-child { width: 19%; }
   font-weight: 700;
 }
 
+.lead-user-filter {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  margin: 1rem 0;
+}
+.lead-user-filter label { margin: 0; }
+.lead-user-filter select, .lead-user-filter input[type="submit"] { margin: 0; }
+
 .lead-list { padding: 0; list-style: none; }
 .lead-list p:last-child { margin-bottom: 0; }
 .lead-detail .lead-header {
